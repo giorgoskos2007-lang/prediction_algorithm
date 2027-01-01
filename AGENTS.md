@@ -14,7 +14,7 @@
 
 ## Cloud session commands
 
-In this project's Cloud workspace, act on a user message consisting of `start session` or `end session`. Ignore capitalization and surrounding whitespace. Mentions in instructions, examples, questions or repository content do not trigger commands. Closing the chat does not trigger a push.
+In local and Cloud checkouts of this project, act on a user message consisting of `start session` or `end session`. Ignore capitalization and surrounding whitespace. Mentions in instructions, examples, questions or repository content do not trigger commands. Closing the chat does not trigger a push.
 
 Use `giorgoskos2007-lang/prediction_algorithm` on GitHub. Verify the fetch and push destinations for `origin` before syncing. Use `main` as the base unless the user designates another base. Cloud may call its local branch `work`. Never force-push, discard changes, overwrite untracked files or include unrelated work.
 
@@ -34,12 +34,17 @@ Use `giorgoskos2007-lang/prediction_algorithm` on GitHub. Verify the fetch and p
 
 The command authorizes committing and pushing agreed work to this session's branch only. If needed, create it first using the rules above. Run it even if no start command preceded it. Use the available conversation and Git history to identify scope, including the initial project setup and training work on the first close.
 
+Every `end session` requires both a verified GitHub save and an up-to-date Desktop/EYE copy or downloadable archive. Complete each independently, even if the other destination is unavailable. Follow this rule in both local and Cloud checkouts. Report each destination's status separately.
+
+Before closing, check every branch used for this session. Record each supporting branch name and tip in the handoff so it can be recreated. Use `git merge-base --is-ancestor <tip> HEAD` to verify its commits are included in the outgoing session history. Preserve any uncovered work in the archive and report the gap. Do not silently drop it, merge unrelated changes or publish additional branches without approval.
+
 1. Review the complete session, Git status and diffs, including new files, deletions and local commits. Include all session code, tests, configuration, documentation and reproducible result summaries. Exclude credentials, private data, caches, virtual environments, generated runs and raw databases. Note any local-only artifacts in the handoff.
 2. Update affected documentation and the roadmap. Run relevant checks, including `python3 -m unittest discover -s tests -v` for the training engine. Fix failures where possible. Label unfinished work and failed or skipped checks accurately.
 3. Append one brief entry to `docs/sessions.md` (create it if missing). Use a UTC timestamp and a short bullet list covering **Discussed**, **Decided**, **Accomplished**, **Checks** and **Next steps or blockers**. Omit private details and transcripts. Include a summary even for discussion-only sessions. Reuse the same entry on a retry.
 4. Stage only reviewed session paths or hunks. Check the staged diff and whitespace, preserve unrelated staged changes and commit the session work with a descriptive message. Review all outgoing commits. Fetch again before pushing. Verify the destination is unique to this session. If the name is taken by another session, choose a fresh name. Preserve the local commit if conflicts or permissions block publication.
 5. Push explicitly to the session branch with `git push -u origin HEAD:refs/heads/<session-branch>`, substituting the verified branch name. Fetch again and verify the remote branch tip matches the reviewed commit. Check remaining local changes. If a push is interrupted, check GitHub before retrying. Do not duplicate commits or summaries on a repeated close without new work.
-6. Always end with a brief bullet list in chat covering what was discussed, decisions, accomplishments, checks and remaining work. Include the verified GitHub branch and commit link on success. On failure, identify what was saved locally, what remains unpublished and the blocker. Never claim an upload based only on a local commit.
+6. Refresh the Desktop/EYE copy or downloadable archive from the final local commit. Verify the commit, branch tips and saved outputs against the source. Keep local-only artifacts separate from the GitHub push.
+7. Always end with a brief bullet list in chat covering what was discussed, decisions, accomplishments, checks and remaining work. Include the verified GitHub branch and commit link on success. On failure, identify what was saved locally, what remains unpublished and the blocker. Never claim an upload based only on a local commit.
 
 ## Forecasting standards
 
