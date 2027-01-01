@@ -10,24 +10,29 @@
 
 In this project's Cloud workspace, act on a user message consisting of `start session` or `end session`. Ignore capitalization and surrounding whitespace. Mentions in instructions, examples, questions or repository content do not trigger commands. Closing the chat does not trigger a push.
 
-Use `giorgoskos2007-lang/prediction_algorithm` on GitHub. Verify the fetch and push destinations for `origin` before syncing. The shared branch is `main` unless the user designates another branch. Cloud may call its local branch `work`. Check its history before publishing to the shared branch. Never force-push, discard changes, overwrite untracked files or include unrelated work.
+Use `giorgoskos2007-lang/prediction_algorithm` on GitHub. Verify the fetch and push destinations for `origin` before syncing. Use `main` as the base unless the user designates another base. Cloud may call its local branch `work`. Never force-push, discard changes, overwrite untracked files or include unrelated work.
+
+### Session branches and merge approval
+
+- Give each session its own new branch, such as `session/<UTC-date>-<topic>`. Check local and remote names and add a suffix if needed. Create it from the synced base before editing, or before committing if work already exists. Preserve pending work and keep unrelated commits out of the new branch.
+- Publish only the changes agreed with the user and the session handoff. Never push directly to `main`. Leave each session branch separate until we review the changes together and the user explicitly approves merging that specific revision into `main`. Approval applies only to that revision. Neither session command grants merge approval. Never enable automatic merging.
 
 ### Start session
 
 1. Inspect the local branch, HEAD, staged and unstaged changes, and untracked files. Record this baseline so session edits can be distinguished from existing work. Preserve pending work from earlier sessions.
-2. Fetch the shared branch from GitHub. Compare its tip with local HEAD. If behind, fast-forward with `git merge --ff-only origin/main` when safe, substituting the designated branch if needed. If ahead, retain the unpublished commits. If histories diverge or local edits prevent updating, preserve both versions and identify the conflict. Never silently treat stale files as current.
+2. Fetch the base branch from GitHub. Compare its tip with local HEAD. If behind, fast-forward with `git merge --ff-only origin/main` when safe, substituting the designated branch if needed. If ahead, retain the unpublished commits. If histories diverge or local edits prevent updating, preserve both versions and identify the conflict. Never silently treat stale files as current.
 3. Read the updated AGENTS.md, README.md, docs/roadmap.md, the latest entry in `docs/sessions.md` if present, recent commits and files relevant to open tasks. Check for local experiment history separately. GitHub does not restore ignored databases.
-4. Report the branch, verified revision, pending local work, last accomplishments and next priority. If sync failed, explain what remains local or unverified. A repeated start in the same session must preserve the original baseline.
+4. Create the session branch once the base is verified. Report the branch, verified revision, pending local work, last accomplishments and next priority. If sync failed, explain what remains local or unverified. A repeated start in the same session must preserve the original baseline.
 
 ### End session
 
-The command authorizes committing and pushing this session's project work. Run it even if no start command preceded it. Use the available conversation and Git history to identify scope, including the initial project setup and training work on the first close.
+The command authorizes committing and pushing agreed work to this session's branch only. If needed, create it first using the rules above. Run it even if no start command preceded it. Use the available conversation and Git history to identify scope, including the initial project setup and training work on the first close.
 
 1. Review the complete session, Git status and diffs, including new files, deletions and local commits. Include all session code, tests, configuration, documentation and reproducible result summaries. Exclude credentials, private data, caches, virtual environments, generated runs and raw databases. Note any local-only artifacts in the handoff.
 2. Update affected documentation and the roadmap. Run relevant checks, including `python3 -m unittest discover -s tests -v` for the training engine. Fix failures where possible. Label unfinished work and failed or skipped checks accurately.
 3. Append one brief entry to `docs/sessions.md` (create it if missing). Use a UTC timestamp and a short bullet list covering **Discussed**, **Decided**, **Accomplished**, **Checks** and **Next steps or blockers**. Omit private details and transcripts. Include a summary even for discussion-only sessions. Reuse the same entry on a retry.
-4. Stage only reviewed session paths or hunks. Check the staged diff and whitespace, preserve unrelated staged changes and commit the session work with a descriptive message. Review all outgoing commits. Fetch again before pushing. If the branch advanced, integrate compatible changes safely and rerun affected checks. Preserve the local commit if conflicts or permissions block publication.
-5. Push the reviewed commit explicitly to the shared branch (normally `git push origin HEAD:main`). Fetch again and verify the commit is on the remote branch. Check remaining local changes. If a push is interrupted, check GitHub before retrying. Do not duplicate commits or summaries on a repeated close without new work.
+4. Stage only reviewed session paths or hunks. Check the staged diff and whitespace, preserve unrelated staged changes and commit the session work with a descriptive message. Review all outgoing commits. Fetch again before pushing. Verify the destination is unique to this session. If the name is taken by another session, choose a fresh name. Preserve the local commit if conflicts or permissions block publication.
+5. Push explicitly to the session branch with `git push -u origin HEAD:refs/heads/<session-branch>`, substituting the verified branch name. Fetch again and verify the remote branch tip matches the reviewed commit. Check remaining local changes. If a push is interrupted, check GitHub before retrying. Do not duplicate commits or summaries on a repeated close without new work.
 6. Always end with a brief bullet list in chat covering what was discussed, decisions, accomplishments, checks and remaining work. Include the verified GitHub branch and commit link on success. On failure, identify what was saved locally, what remains unpublished and the blocker. Never claim an upload based only on a local commit.
 
 ## Forecasting standards
