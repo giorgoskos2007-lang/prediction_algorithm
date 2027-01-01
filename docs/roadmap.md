@@ -10,7 +10,7 @@ The local web interface comes first, with mouse and keyboard navigation. A deskt
 
 ## Open decisions
 
-- Which real event and time horizon should come first? Where will the observations come from?
+- Which station and timestamped observation source should support the first prospective daily precipitation test?
 - Should the [local workspace](architecture.md) move beyond the standard library for desktop packaging?
 
 ## Proposed milestones
@@ -31,7 +31,7 @@ The local web interface comes first, with mouse and keyboard navigation. A deskt
 - [ ] **Evaluate transfer of learned weights.** Investigate the disagreement between validation and exam rankings before relying on a shared prior.
 - [x] **Import a pinned public dataset.** Verified [Seattle precipitation](observations.md) for a [600-day retrospective replay](weather.md). Original publication times remain unknown.
 - [ ] **Find and collect online data.** Start with one public source. Verify usage terms, record when observations became available and check that repeat imports avoid duplicates.
-- [ ] **Forecast a real event.** One option is next-day rainfall of at least 1 mm at a single station. Verify observation availability and compare against a seasonal benchmark.
+- [ ] **Forecast prospectively.** The [two-city replay](external-results.md) used daily precipitation of at least 1 mm. Verify release times and save forecasts before outcomes arrive at an identified station.
 - [x] **Build forecast tracking and test transfer.** The [ledger](ledger.md) separates live forecasts from replays. [External checks](external-results.md) cover New York and six new simulation families.
 - [ ] **Track performance over time.** Save forecasts before outcomes arrive. Compare calibration and errors across seasons. Test updated methods on fresh observations.
 - [ ] **Try another domain.** For example, estimate the chance that a stock closes higher next session. Compare forecasts with and without suggestions from earlier domains under the same search budget. Record whether transfer helped, hurt or made no measurable difference.
