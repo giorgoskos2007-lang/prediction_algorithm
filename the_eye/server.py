@@ -61,7 +61,8 @@ class Runner:
             plan = training.Plan(data["size"], data["seeds"], data["first_seed"])
             scenarios = stress.SCENARIOS if data["scenario"] == "all" else [data["scenario"]]
             protected = data["protect"]
-        if plan.seeds > 50 or plan.size > 10000 or plan.first_seed > 10**9:
+        max_seeds = 200 if parent is not None and spec["mode"] == "undirected" and plan.size<=1000 else 50
+        if plan.seeds > max_seeds or plan.size > 10000 or plan.first_seed > 10**9:
             raise ValueError("For larger experiments use the terminal.")
         with self.lock:
             if self.status["state"] in ("running", "saving", "cancelling"):

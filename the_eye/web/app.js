@@ -8,11 +8,13 @@ const simulations = {
   biased: ["Biased draws", "Independent draws with a 73% chance of one. The learner estimates the rate."],
   noise: ["Fair noise", "Independent fair draws. Past outcomes carry no predictive signal."],
 };
+const searchLabels = {delay:["Seven-bit lag","The bit matches the bit seven positions back 70% of the time."]};
+for (const suffix of ["a","b","c"]) searchLabels["noise-"+suffix]=["Control "+suffix.toUpperCase(), simulations.noise[1]];
 const fmt = n => n.toLocaleString("en-US");
 const pct = n => (100*n).toFixed(2) + "%";
 const signed = (n, d) => (n > 0 ? "+" : "") + n.toFixed(d);
-const method = spec => spec.aggregation ? "Online aggregate" : spec.source === "binary-v1" ? "Original" : "Guarded selection";
-const label = key => simulations[key][0];
+const method = spec => spec.mode==="undirected" ? "Event search" : spec.aggregation ? "Online aggregate" : spec.source === "binary-v1" ? "Original" : "Guarded selection";
+const label = key => (simulations[key]??searchLabels[key])[0];
 const active = s => ["running","cancelling","saving"].includes(s);
 let current, lastJob, timer, request = 0;
 for (const key of Object.keys(simulations)) $("source").add(new Option(label(key), key));
@@ -54,7 +56,7 @@ async function show(id, focus=true) {
   $("count").textContent = fmt(size/5*seeds*Object.keys(results).length)+" test forecasts";
   $("replay").hidden = !data.id;
   $("model").textContent = spec.aggregation ? "Aggregate" : "Selected model";
-  $("base").textContent = spec.source === "binary-v1" ? "50% benchmark" : "Training rate";
+  $("base").textContent = spec.source === "stress-v1" ? "Training rate" : "50% benchmark";
   $("chart").replaceChildren();
   $("exact").replaceChildren();
   const max = Math.max(...Object.values(results).flatMap(r => [r.brier,r.baseline]));
@@ -88,7 +90,9 @@ function inspect(key) {
     button.setAttribute("aria-pressed",button.dataset.key===key);
   const r = current.results[key];
   $("scenario").textContent = label(key);
-  $("description").textContent = simulations[key][1];
+  const description = (simulations[key]??searchLabels[key])[1];
+  $("description").textContent = r.confirmed===undefined ? description :
+    description.replace("80%", "70%")+" Confirmed in "+r.confirmed+" of "+current.protocol.plan.seeds+" trials.";
   $("score").textContent = r.brier.toFixed(4);
   $("benchmark").textContent = r.baseline.toFixed(4);
   const gain = r.baseline-r.brier;
@@ -117,6 +121,14 @@ function inspect(key) {
   $("calnote").textContent=fmt(count)+" forecasts. The dashed line marks perfect calibration. Open circles have fewer than 100 cases.";
   $("scores").innerHTML='<table><thead><tr><th>Model</th><th>Picks</th><th>Test Brier</th></tr></thead><tbody></tbody></table>';
   const body=$("scores").querySelector("tbody");
+  if (r.confirmed!==undefined) {
+    const headers=$("scores").querySelectorAll("th");
+    headers[0].textContent="Lag rule";
+    headers[2].textContent="Confirmed";
+    for (const [k,v] of Object.entries(r.winners)) row(body,[k,v,r.confirmations[k]??0]);
+    $("scores").insertAdjacentHTML("beforeend","<p>^ combines two lags by exclusive OR. Confirmation requires improvement and a corrected fair-noise test.</p>");
+    return;
+  }
   for (const k of Object.keys(r.models??{0:0,1:0,2:0})) {
     row(body,[r.models?k:["Fair","One bit","Two bits"][k],r.winners[k]??0,r.models?r.models[k].toFixed(7):"—"]);
   }

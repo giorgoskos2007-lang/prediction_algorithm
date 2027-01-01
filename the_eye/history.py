@@ -8,7 +8,7 @@ from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 
-from . import aggregate, stress, training
+from . import aggregate, discovery, stress, training
 
 
 def connect(path: Path):
@@ -101,6 +101,8 @@ def run_stress(path: Path, plan: training.Plan, scenarios=stress.SCENARIOS,
 def replay(path: Path, run_id: int, progress=None) -> int:
     spec = load(path, run_id)["protocol"]
     plan = training.Plan(**spec["plan"])
+    if spec["source"] == "discovery-v1":
+        return discover(path, plan, run_id, progress)
     if spec["source"] == "stress-v1":
         return run_stress(path, plan, spec["scenarios"], run_id, progress,
                           protected="aggregation" in spec)
@@ -110,6 +112,8 @@ def replay(path: Path, run_id: int, progress=None) -> int:
 def summary(record: dict) -> dict:
     spec = record["protocol"]
     summarize = stress.summarize if spec["source"] == "stress-v1" else training.summarize
+    if spec["source"] == "discovery-v1":
+        summarize = discovery.summarize
     if "aggregation" in spec:
         summarize = aggregate.summarize
     results = {}
@@ -124,3 +128,14 @@ def catalog(path: Path) -> list:
         return [dict(id=i, created=created, parent=parent, protocol=json.loads(spec))
                 for i, created, parent, spec in db.execute(
                     "SELECT id, created, parent, protocol FROM batches ORDER BY id DESC")]
+
+
+def discover(path: Path, plan: training.Plan, parent=None, progress=None) -> int:
+    spec = protocol(plan)
+    spec.update(source="discovery-v1", mode="undirected", scenarios=list(discovery.SCENARIOS),
+                discovery=sha256(Path(discovery.__file__).read_bytes()).hexdigest(),
+                selection="min validation Brier, ties in proposal order",
+                split="chronological 60/20/20", cutoff="through target index minus one",
+                missing=0, excluded=discovery.WARMUP, family_alpha=discovery.ALPHA,
+                test="two-sided exact fair binomial, Bonferroni and positive test gain")
+    return save(path, spec, discovery.experiment(plan, progress), parent)

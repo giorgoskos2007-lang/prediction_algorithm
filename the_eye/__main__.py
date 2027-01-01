@@ -11,6 +11,11 @@ from .training import Plan
 
 def report(record: dict):
     print(f"Run {record['id']} | {record['created']} UTC | {record['protocol']['plan']}")
+    if record["protocol"]["mode"] == "undirected":
+        false_positives = [t for t in record["trials"]
+                           if t["confirmed"] and t["scenario"].startswith("noise")]
+        print("False confirmations", len(false_positives), "across",
+              len({t["seed"] for t in false_positives}), "families")
     for scenario, stats in history.summary(record)["results"].items():
         print(f"\n{scenario} | Brier {stats['brier']:.7f} | benchmark {stats['baseline']:.7f}"
               f" | standard error {stats['standard_error']:.7f}")
@@ -20,7 +25,9 @@ def report(record: dict):
             if "guarded" in stats:
                 print(f"Guarded alone {stats['guarded']:.7f}")
             print("Test Brier by model", stats["models"])
-        print("Validation picks after fallback", stats["winners"])
+        if "confirmed" in stats:
+            print("Confirmed", stats["confirmed"], "by lag rule", stats["confirmations"])
+        print("Selections", stats["winners"])
         print("Range       Count   Forecast   Observed")
         for group in stats["calibration"]:
             low = round(group["lower"] * 100)
@@ -43,6 +50,10 @@ def main():
     suite.add_argument("--first-seed", type=int, default=100)
     suite.add_argument("--protect", action="store_true", help="aggregate experts online")
     suite.add_argument("--scenario", action="append", choices=stress.SCENARIOS)
+    search = commands.add_parser("discover")
+    search.add_argument("--size", type=int, default=1000)
+    search.add_argument("--seeds", type=int, default=10)
+    search.add_argument("--first-seed", type=int, default=100)
     commands.add_parser("serve").add_argument("--port", type=int, default=8765)
     commands.add_parser("history")
     for action in ("show", "replay", "export"):
@@ -59,10 +70,12 @@ def main():
             for run_id, created, parent in history.list_runs(args.db):
                 print(run_id, created, "UTC", f"replay of {parent}" if parent else "")
             return
-        if args.command in ("train", "stress"):
+        if args.command in ("train", "stress", "discover"):
             plan = Plan(args.size, args.seeds, args.first_seed)
             if args.command == "train":
                 run_id = history.run(args.db, plan)
+            elif args.command == "discover":
+                run_id = history.discover(args.db, plan)
             else:
                 run_id = history.run_stress(args.db, plan, args.scenario or stress.SCENARIOS,
                                             protected=args.protect)
