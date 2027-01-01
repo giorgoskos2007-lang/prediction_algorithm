@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>The Eye · Interactive demo</title>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand">
+<svg width="40" height="32" viewBox="0 0 44 32" aria-hidden="true">
+<path d="M1 16Q22 -12 43 16Q22 44 1 16Z" fill="var(--violet)"/>
+<circle cx="22" cy="16" r="10" fill="var(--paper)"/><circle cx="22" cy="16" r="6.8" fill="var(--ink)"/>
+<circle cx="25" cy="13" r="2.6" fill="var(--paper)"/>
+</svg>The Eye</div>
+<nav aria-label="Demo views">
+<button id="watch" aria-current="page">Replay</button>
+<button id="try">Try your own</button>
+<button id="exam">Exam results</button>
+</nav>
+<div class="offline">Offline demo</div>
+</div></header>
+<main class="wrap">
+<div class="titlebar">
+ <div><h1 id="title">Forecast replay</h1><p id="subtitle"></p></div>
+ <label id="scenarioLabel"><span class="sr">Simulation</span><select id="scenario" aria-label="Simulation"></select></label>
+</div>
+<div id="lab">
+ <section id="custom" class="box" hidden>
+  <form id="form"><label for="bits">Your sequence</label>
+   <div class="entry"><input id="bits" type="text" inputmode="numeric" required maxlength="2500" autocomplete="off" spellcheck="false" pattern="[01]+" aria-describedby="hint"><button class="primary">Predict</button></div>
+   <p id="hint">Enter up to 2,500 zeros and ones. Only your browser sees this sequence.</p>
+  </form>
+  <div class="line presets"><span>Examples</span><button id="alt">Alternating</button><button id="blocks">Repeating groups</button><button id="ones">Mostly ones</button></div>
+ </section>
+ <div class="grid">
+  <section class="box">
+   <div class="line top"><h2>Next bit</h2><span id="position" class="chip"></span></div>
+   <div class="readout"><div><div class="small"><i></i>The Eye · P(1)</div><strong id="chance"></strong></div>
+    <div id="truth"><div class="small"><i class="ref"></i>True P(1)</div><strong id="oracle"></strong></div>
+    <div><div class="small" id="errorLabel">Brier so far</div><strong id="loss"></strong></div></div>
+   <div id="graph"></div>
+   <div class="line top"><h3>Latest observations</h3><span class="small" id="last"></span></div>
+   <div class="bits" id="recent"></div>
+   <div id="transport">
+    <div class="line top"><label for="scrub" id="at"></label><span id="length" class="small"></span></div>
+    <input id="scrub" type="range" min="0" step="1">
+    <div class="line controls">
+     <button id="play" class="primary">▶ Play</button>
+     <button id="step">Step →</button><button id="back" aria-label="Previous forecast">←</button>
+     <button id="reset">Restart</button>
+     <select id="speed" aria-label="Replay speed"><option value="800">1×</option><option value="400" selected>2×</option><option value="160">5×</option><option value="80">10×</option></select>
+    </div>
+   </div>
+   <div id="append" hidden>
+    <h3>Give The Eye the next outcome</h3>
+    <div class="line controls"><button id="zero" class="primary">Add 0</button><button id="one" class="primary">Add 1</button><button id="undo">Undo</button></div>
+   </div>
+   <details id="numbers"><summary>Forecast values</summary>
+    <div class="scroll"><table><thead><tr><th>Position</th><th>The Eye</th><th id="trueHead">True P(1)</th><th>Outcome</th></tr></thead><tbody id="values"></tbody></table></div>
+   </details>
+  </section>
+  <aside class="box">
+   <div class="line top"><h2>Inside the forecast</h2><span class="small">55 experts</span></div>
+   <p>Each expert estimates the chance of a 1. Its weight determines how much it contributes.</p>
+   <div class="columns"><span>Expert</span><span>Weight</span><span>P(1)</span></div>
+   <div id="leaders"></div>
+   <details id="full"><summary>All expert weights</summary><div id="all"></div></details>
+   <div class="info"><h3 id="focusTitle"></h3><p id="explanation"></p></div>
+  </aside>
+ </div>
+ <section class="box note" id="scorecard">
+ <div><h2 id="scoreTitle"></h2><p id="scoreNote"></p></div><button id="see">Compare results →</button>
+ </section>
+</div>
+<div id="results" hidden>
+ <section class="box">
+  <div class="line top"><h2>Average Brier score</h2><span class="chip" id="cases"></span></div>
+  <div id="totals" class="readout"></div>
+  <p>Lower scores mean smaller probability errors. Select a simulation to inspect its calibration.</p>
+  <div class="scroll"><table id="rank"><thead><tr><th>Simulation</th><th>The Eye</th><th>Previous</th><th>Gain</th><th>Warnings</th></tr></thead><tbody id="rows"></tbody></table></div>
+ </section>
+ <section class="box" id="bins"><div class="line top"><h2 id="binTitle"></h2><button id="inspect">Replay this simulation →</button></div>
+  <p id="binNote"></p><div class="scroll"><table><thead><tr><th>Forecast range</th><th>Cases</th><th>Predicted</th><th>Observed</th><th>True mean</th><th>Limits</th></tr></thead><tbody id="cal"></tbody></table></div>
+  <p>A warning means the forecast average fell outside the simultaneous uncertainty limits. Fewer than 100 cases are marked sparse. Small samples can hide errors.</p>
+ </section>
+</div>
+<div class="sr" id="status" role="status"></div>
+<footer>One-step binary forecasts · Simulated exam data · No network connection required</footer>
+</main>
+<script type="application/json" id="data">%%DATA%%</script>
+<script>
+%%ENGINE%%
+%%APP%%
+</script>
+</body></html>

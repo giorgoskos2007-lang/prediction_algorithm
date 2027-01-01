@@ -33,6 +33,18 @@ The last command prints the next-bit probability and contributing evidence for a
 
 See the [exam protocol and findings](docs/fundamentals.md), [simulation design](docs/worlds.md) and [diagnostic definitions](docs/diagnostics.md). The first 60% of each sequence fits the benchmark, the previous engine uses the next 20% for selection and the last 20% supplies the reported scores. The new model's initial weights are selected on separate validation streams before the exam.
 
+### Offline demo
+
+Use the ID of a saved fundamentals exam with the default starting weights in place of 7 below. Open the resulting HTML file in a browser. It works offline and does not change the saved exam.
+
+```sh
+python3 -m demo.build 7 runs/EYE-Demo.html
+```
+
+**Replay** advances through the first seed of each simulation. The dashed line shows the simulator's true probability. The learner sees only earlier outcomes. **Try your own** accepts up to 2,500 bits. **Exam results** includes all seeds.
+
+To compare the JavaScript learner with every saved test forecast and check the controls, run `node demo/test.cjs runs/EYE-Demo.html 7` with Playwright and Chromium installed. Set `CHROMIUM` to use a system browser executable.
+
 ### Optional two-engine check
 
 For the abrupt reversal follow-up, run `python3 -m the_eye exam --size 2500 --seeds 16 --first-seed 5000 --workers 2`. Substitute the returned ID for 9 in `python3 -m the_eye guard 9 > runs/guard-9.json`. This read-only analysis combines both engines' forecasts one step at a time, verifies the cumulative Brier bound and returns the full comparison as JSON. It never replaces a saved forecast.
