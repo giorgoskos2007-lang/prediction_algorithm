@@ -8,7 +8,7 @@ from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 
-from . import stress, training
+from . import aggregate, stress, training
 
 
 def connect(path: Path):
@@ -86,9 +86,13 @@ def stress_protocol(plan: training.Plan, scenarios: tuple) -> dict:
 
 
 def run_stress(path: Path, plan: training.Plan, scenarios=stress.SCENARIOS,
-               parent=None, progress=None) -> int:
+               parent=None, progress=None, *, protected=False) -> int:
     spec = stress_protocol(plan, scenarios)
-    trials = stress.experiment(plan, scenarios, progress)
+    if protected:
+        spec["aggregation"] = "Brier AA, half uniform and half guarded"
+        spec["aggregator"] = sha256(Path(aggregate.__file__).read_bytes()).hexdigest()
+    runner = aggregate if protected else stress
+    trials = runner.experiment(plan, scenarios, progress)
     return save(path, spec, trials, parent)
 
 
@@ -96,13 +100,16 @@ def replay(path: Path, run_id: int, progress=None) -> int:
     spec = load(path, run_id)["protocol"]
     plan = training.Plan(**spec["plan"])
     if spec["source"] == "stress-v1":
-        return run_stress(path, plan, spec["scenarios"], run_id, progress)
+        return run_stress(path, plan, spec["scenarios"], run_id, progress,
+                          protected="aggregation" in spec)
     return run(path, plan, run_id)
 
 
 def summary(record: dict) -> dict:
     spec = record["protocol"]
     summarize = stress.summarize if spec["source"] == "stress-v1" else training.summarize
+    if "aggregation" in spec:
+        summarize = aggregate.summarize
     results = {}
     for scenario in spec.get("scenarios", training.SCENARIOS):
         trials = [t for t in record["trials"] if t["scenario"] == scenario]

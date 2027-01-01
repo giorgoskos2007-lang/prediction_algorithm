@@ -17,8 +17,10 @@ def report(record: dict):
         if "gain" in stats:
             print(f"Gain {stats['gain']:+.7f} ± {stats['gain_se']:.7f} (paired SE)"
                   f" | static {stats['static']:.7f} | unguarded {stats['raw']:.7f}")
+            if "guarded" in stats:
+                print(f"Guarded alone {stats['guarded']:.7f}")
             print("Test Brier by model", stats["models"])
-        print("Selections", stats["winners"])
+        print("Validation picks after fallback", stats["winners"])
         print("Range       Count   Forecast   Observed")
         for group in stats["calibration"]:
             low = round(group["lower"] * 100)
@@ -39,6 +41,7 @@ def main():
     suite.add_argument("--size", type=int, default=Plan.size)
     suite.add_argument("--seeds", type=int, default=Plan.seeds)
     suite.add_argument("--first-seed", type=int, default=100)
+    suite.add_argument("--protect", action="store_true", help="aggregate experts online")
     suite.add_argument("--scenario", action="append", choices=stress.SCENARIOS)
     commands.add_parser("history")
     for action in ("show", "replay", "export"):
@@ -54,7 +57,8 @@ def main():
             if args.command == "train":
                 run_id = history.run(args.db, plan)
             else:
-                run_id = history.run_stress(args.db, plan, args.scenario or stress.SCENARIOS)
+                run_id = history.run_stress(args.db, plan, args.scenario or stress.SCENARIOS,
+                                            protected=args.protect)
             record = history.load(args.db, run_id)
         else:
             record = history.load(args.db, args.id)
