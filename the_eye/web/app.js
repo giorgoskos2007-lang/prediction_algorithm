@@ -16,6 +16,7 @@ const examLabels = {
   interaction:"Interaction",
 };
 const fmt = n => n.toLocaleString("en-US");
+const plural = (n, term) => n+" "+term+(n===1?"":"s");
 const pct = n => (100*n).toFixed(2) + "%";
 const signed = (n, d) => (n > 0 ? "+" : "") + n.toFixed(d);
 const method = spec => spec.mode==="fundamentals" ? "Fundamentals" : spec.mode==="undirected" ? "Event search" : spec.aggregation ? "Online aggregate" : spec.source === "binary-v1" ? "Original" : "Guarded selection";
@@ -70,10 +71,10 @@ function examHeader(data) {
     div.append(number);
     $("examStats").append(div);
   }
-  $("examCaution").textContent=warnings+" calibration warnings. "+
-    "Loss increased by over 0.001 vs the previous engine in "+regressions.length+
-    " simulations and vs the rate in "+excess_on_controls.length+" independent controls. "+
-    "Small samples can hide errors.";
+  const comparisons=regressions.length ? "Brier increased by over 0.001 vs the previous engine on "+
+    regressions.map(label).join(", ")+". " : "No Brier regression over 0.001 vs the previous engine. ";
+  $("examCaution").textContent=plural(warnings,"calibration warning")+". "+comparisons+
+    plural(excess_on_controls.length,"independent control")+" exceeded the rate benchmark’s loss by over 0.001.";
 }
 async function show(id, focus=true) {
   const ticket = ++request;
@@ -148,14 +149,20 @@ function inspect(key) {
     count+=b.count;
     const low=Math.round(b.lower*100);
     const cells=[low+"–"+(low+10)+"%",fmt(b.count)+(b.count<100?" · sparse":""),pct(b.predicted),pct(b.observed)];
-    if (r.comparison) cells.push(pct(b.oracle),pct(b.low)+"–"+pct(b.high)+(b.flagged?" · warning":""));
-    row($("ranges"),cells);
+    if (r.comparison) cells.push(pct(b.oracle));
+    const values=row($("ranges"),cells);
+    if (r.comparison) {
+      const limits=row($("ranges"),[(b.flagged?"Warning · ":"")+"Limits "+pct(b.low)+"–"+pct(b.high)]);
+      limits.cells[0].colSpan=5;
+      limits.className=b.flagged?"limits warning":"limits";
+      values.className="bin";
+    }
     svg += '<circle cx="'+(48+288*b.predicted)+'" cy="'+(176-160*b.observed)+
       '" r="5" stroke="#5842ce" stroke-width="2" fill="'+(b.count<100?"white":"#5842ce")+'"/>';
   }
-  $("truth").hidden=$("band").hidden=$("calwarning").hidden=!r.comparison;
+  $("truth").hidden=$("calwarning").hidden=!r.comparison;
   if (r.comparison) {
-    $("calwarning").textContent=r.warnings+" calibration warnings. Expand the table for simulated true means and simultaneous uncertainty limits.";
+    $("calwarning").textContent=plural(r.warnings,"calibration warning")+". Expand the table for simulated true means and simultaneous uncertainty limits.";
   }
   $("plot").innerHTML=svg+"</svg>";
   $("calnote").textContent=fmt(count)+" forecasts. The dashed line marks perfect calibration. Open circles have fewer than 100 cases.";

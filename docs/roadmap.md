@@ -24,7 +24,9 @@ The local web interface comes first, with mouse and keyboard navigation. A deskt
 - [x] **Complete the first visual workflow.** Tested simulation, inspection, restart, history and replay by keyboard and mouse in Chromium.
 - [ ] **Package the desktop version.** Reuse the web workflow and verify that saved experiments remain accessible.
 - [x] **Discover events without a prompt.** Evaluated a bounded [blind search](discovery.md) across 200 simulated families, with fair independent controls.
-- [ ] **Improve calibration during shifts.** Predeclare a new test with irregular changes and biased controls. Measure calibration as well as mean loss.
+- [x] **Build a fundamentals exam.** Compared the [online learner](learner.md) with the previous engine across [16 simulations](fundamentals.md), including irregular shifts, rare events and biased controls.
+- [ ] **Improve calibration during shifts.** Resolve the remaining warnings on gradual drift, hidden state, reversal and recurrence. Evaluate on new cases.
+- [ ] **Evaluate transfer of learned weights.** Investigate the disagreement between validation and exam rankings before relying on a shared prior.
 - [ ] **Find and collect online data.** Start with one public source. Verify usage terms, record when observations became available and check that repeat imports avoid duplicates.
 - [ ] **Forecast a real event.** One option is next-day rainfall of at least 1 mm at a single station. Verify observation availability and compare against a seasonal benchmark.
 - [ ] **Track performance over time.** Save forecasts before outcomes arrive. Compare calibration and errors across seasons. Test updated methods on fresh observations.

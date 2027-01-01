@@ -102,5 +102,9 @@ progress{flex:1}
 .exam .stats{margin:14px 0}
 #scores{overflow-x:auto}
 #calwarning{color:#474c64}
-@media(min-width:1001px){.inspect{position:sticky;top:14px}}
+@media(min-width:1001px){.inspect:not(:has(details[open])){position:sticky;top:14px}}
 @media(max-width:660px){.exam .stats{grid-template-columns:repeat(2,1fr)}}
+.bin td{border-bottom:0;padding-bottom:2px}
+.limits td{color:var(--dim);font-size:12px;padding-top:0}
+.limits.warning td{color:#ac3115;font-weight:650}
+#ranges td,#ranges th{padding-left:3px;padding-right:3px}

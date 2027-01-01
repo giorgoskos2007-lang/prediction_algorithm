@@ -8,6 +8,8 @@ Each completed batch occupies one SQLite row with a UTC timestamp, protocol, opt
 
 The [stress suite](stress.md) also stores selected and alternative scores, validation thresholds and update settings. For protected runs, saved forecasts and calibration describe the aggregate. The selected label identifies the model given extra initial weight. The [blind search](discovery.md) retains all candidate lag rules and confirmation decisions.
 
+The [fundamentals exam](fundamentals.md) records its practice profile, candidate registry, held-out forecasts for all four methods, simulator reference probabilities, diagnostics and the complete contribution of each expert to the first test forecast. The stored profile retains scores from both candidates on every practice validation stream. Replay checks that the current profile and all engine fingerprints match before comparing trial results. The historical evidence audit treats the stored rate as the benchmark and the selected name as a starting distribution for these trials.
+
 ### Historical evidence audit
 
 The `evidence` command streams JSON lines for original trials saved strictly before an explicit UTC cutoff and earlier in insertion order than a designated reserved batch. The cutoff cannot follow the reserved batch timestamp. Times have one-second resolution, so simultaneous records are excluded conservatively. Use a cutoff from before the experiment began. The database records completion time only.

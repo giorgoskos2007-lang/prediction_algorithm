@@ -14,7 +14,28 @@ python3 -m the_eye serve
 
 Open [the local workspace](http://127.0.0.1:8765). The server binds to loopback on the computer running Python. Use `--port` to change the port. No external packages or accounts are required.
 
-An empty history shows a labeled [reference summary](the_eye/web/reference.json) from the protected stress suite. **New experiment** runs one simulation, all six stress tests, or a blind event search. Select a row to compare calibration and model scores. Expand the tables for exact values. **History** reopens saved results. **Replay** verifies the original protocol and forecasts before saving a linked copy. Cancellation before saving leaves no partial batch.
+An empty history shows a labeled [reference summary](the_eye/web/reference.json) from the protected stress suite. **New experiment** runs a fundamentals exam, one or all stress tests, or a blind event search. Select a row to compare calibration and model scores. Expand the tables for exact values. **History** reopens saved results. **Replay** verifies the original protocol and forecasts before saving a linked copy. Cancellation before saving leaves no partial batch.
+
+## Train and examine the fundamentals
+
+Choose **New experiment → Fundamentals exam** for a comparison across 16 simulated problems. Start with 1,000 observations and four seeds for a quick check. Each sequence trains a [55-expert probability model](docs/learner.md) one observation at a time. The **Models** tab compares both starting distributions, the previous protected engine and the frozen training rate. **Calibration values** includes simultaneous uncertainty limits and the true conditional mean for each populated range.
+
+The terminal offers the following reproducible experiments. The practice command rebuilds weights from training streams and verifies the stored selection without overwriting it. The next two commands reproduce the predeclared exams. Use one worker by omitting the optional worker flag.
+
+```sh
+python3 -m the_eye practice
+python3 -m the_eye exam --size 2500 --seeds 32 --first-seed 3000 --workers 2
+python3 -m the_eye exam --size 250 --seeds 32 --first-seed 4000 --workers 2
+python3 -m the_eye predict 001101011010
+```
+
+The last command prints the next-bit probability and contributing evidence for a supplied sequence. It creates no database entry. For a smaller exam, try `python3 -m the_eye exam --scenario irregular --scenario rare`. Use `python3 -m the_eye summary 1` for JSON scores and calibration, substituting the actual batch ID. Keep Python files on LF line endings for byte-identical engine fingerprints. Exact replay requires the recorded Python version.
+
+See the [exam protocol and findings](docs/fundamentals.md), [simulation design](docs/worlds.md) and [diagnostic definitions](docs/diagnostics.md). The first 60% of each sequence fits the benchmark, the previous engine uses the next 20% for selection and the last 20% supplies the reported scores. The new model's initial weights are selected on separate validation streams before the exam.
+
+### Optional two-engine check
+
+For the abrupt reversal follow-up, run `python3 -m the_eye exam --size 2500 --seeds 16 --first-seed 5000 --workers 2`. Substitute the returned ID for 9 in `python3 -m the_eye guard 9 > runs/guard-9.json`. This read-only analysis combines both engines' forecasts one step at a time, verifies the cumulative Brier bound and returns the full comparison as JSON. It never replaces a saved forecast.
 
 ## Reproduce the research
 
