@@ -63,6 +63,15 @@ class WebTests(unittest.TestCase):
         self.call("/api/job", {"replay": 3}, 202)
         self.assertEqual(self.wait()["run"], 4)
 
+    def test_fundamentals_exam(self):
+        self.call("/api/job", SETTINGS | dict(size=100, scenario="exam", protect=False), 202)
+        self.wait()
+        report = self.call("/api/runs/1")
+        self.assertEqual(len(report["results"]), 16)
+        self.assertIn("transfer", report["overview"]["groups"])
+        self.assertEqual(report["protocol"]["mode"], "fundamentals")
+        self.call("/api/job", SETTINGS | dict(size=10000, seeds=50, scenario="exam"), 400)
+
     def test_event_search(self):
         self.call("/api/job", SETTINGS | dict(scenario="discover", protect=False), 202)
         self.wait()

@@ -84,6 +84,27 @@ async function scenario(browser, keyboard) {
       await activate('[data-key="noise-c"]');
       await activate("#models");
       await check("#scores","Lag rule");
+      await activate("#new");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Home");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await page.waitForSelector("#examNote");
+      for (const value of ["100","2"]) {
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Control+a");
+        await page.keyboard.type(value);
+      }
+      await activate("#form .primary");
+      await check("#run","Run #4");
+      await check("#method","Fundamentals");
+      await page.waitForSelector("#examStats strong");
+      await activate('[data-key="irregular"]');
+      await check("#detail","excluded from practice");
+      await activate("#models");
+      await check("#scores","Prob. MSE");
+      await activate("#calibration");
+      await page.waitForSelector("#calwarning");
     }
     if (!keyboard) {
       await activate("#new");

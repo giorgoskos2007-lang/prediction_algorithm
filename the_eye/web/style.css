@@ -98,3 +98,9 @@ progress{flex:1}
   .stats strong{font-size:18px}
   .legend{gap:12px;font-size:12px}
 }
+.exam{margin-bottom:20px}
+.exam .stats{margin:14px 0}
+#scores{overflow-x:auto}
+#calwarning{color:#474c64}
+@media(min-width:1001px){.inspect{position:sticky;top:14px}}
+@media(max-width:660px){.exam .stats{grid-template-columns:repeat(2,1fr)}}

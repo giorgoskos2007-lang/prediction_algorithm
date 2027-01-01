@@ -10,11 +10,16 @@ const simulations = {
 };
 const searchLabels = {delay:["Seven-bit lag","The bit matches the bit seven positions back 70% of the time."]};
 for (const suffix of ["a","b","c"]) searchLabels["noise-"+suffix]=["Control "+suffix.toUpperCase(), simulations.noise[1]];
+const examLabels = {
+  rare:"Rare events", weak:"Weak signal", seasonal:"Seasonality", irregular:"Irregular shifts",
+  drift:"Drift", return:"Recurrence", hidden:"Hidden state", corrupted:"Noisy records",
+  interaction:"Interaction",
+};
 const fmt = n => n.toLocaleString("en-US");
 const pct = n => (100*n).toFixed(2) + "%";
 const signed = (n, d) => (n > 0 ? "+" : "") + n.toFixed(d);
-const method = spec => spec.mode==="undirected" ? "Event search" : spec.aggregation ? "Online aggregate" : spec.source === "binary-v1" ? "Original" : "Guarded selection";
-const label = key => (simulations[key]??searchLabels[key])[0];
+const method = spec => spec.mode==="fundamentals" ? "Fundamentals" : spec.mode==="undirected" ? "Event search" : spec.aggregation ? "Online aggregate" : spec.source === "binary-v1" ? "Original" : "Guarded selection";
+const label = key => examLabels[key]??(simulations[key]??searchLabels[key])[0];
 const active = s => ["running","cancelling","saving"].includes(s);
 let current, lastJob, timer, request = 0;
 for (const key of Object.keys(simulations)) $("source").add(new Option(label(key), key));
@@ -43,6 +48,33 @@ function page(archive, focus=true) {
   $(archive ? "history" : "lab").setAttribute("aria-current","page");
   if (focus) $("title").focus();
 }
+function examHeader(data) {
+  $("exam").hidden=!data.overview;
+  if (!data.overview) return;
+  const {overall,groups,warnings,regressions,excess_on_controls}=data.overview;
+  const {selected}=data.protocol.profile;
+  const gain=overall.previous.brier.gain;
+  $("examSummary").textContent="The 55-expert learner used the "+selected+" starting weights. "+
+    "Brier gain vs previous engine "+signed(gain.mean,6)+" ± "+gain.se.toFixed(6)+" SE.";
+  $("examStats").replaceChildren();
+  for (const [title,value] of [
+    ["Current Brier",overall[selected].brier.loss],
+    ["Previous Brier",overall.previous.brier.loss],
+    ["New worlds · gain",groups.transfer?.previous.brier.gain.mean]
+  ]) {
+    if (value===undefined) continue;
+    const div=document.createElement("div");
+    div.textContent=title;
+    const number=document.createElement("strong");
+    number.textContent=value.toFixed(6);
+    div.append(number);
+    $("examStats").append(div);
+  }
+  $("examCaution").textContent=warnings+" calibration warnings. "+
+    "Loss increased by over 0.001 vs the previous engine in "+regressions.length+
+    " simulations and vs the rate in "+excess_on_controls.length+" independent controls. "+
+    "Small samples can hide errors.";
+}
 async function show(id, focus=true) {
   const ticket = ++request;
   const data = await api(id ? "/api/runs/"+id : "/reference.json");
@@ -55,8 +87,9 @@ async function show(id, focus=true) {
   $("seeds").textContent = seeds+" seeds · "+first_seed+"–"+(first_seed+seeds-1);
   $("count").textContent = fmt(size/5*seeds*Object.keys(results).length)+" test forecasts";
   $("replay").hidden = !data.id;
-  $("model").textContent = spec.aggregation ? "Aggregate" : "Selected model";
-  $("base").textContent = spec.source === "stress-v1" ? "Training rate" : "50% benchmark";
+  examHeader(data);
+  $("model").textContent = data.overview ? "Learner" : spec.aggregation ? "Aggregate" : "Selected model";
+  $("base").textContent = data.overview || spec.source === "stress-v1" ? "Training rate" : "50% benchmark";
   $("chart").replaceChildren();
   $("exact").replaceChildren();
   const max = Math.max(...Object.values(results).flatMap(r => [r.brier,r.baseline]));
@@ -90,7 +123,8 @@ function inspect(key) {
     button.setAttribute("aria-pressed",button.dataset.key===key);
   const r = current.results[key];
   $("scenario").textContent = label(key);
-  const description = (simulations[key]??searchLabels[key])[1];
+  $("detail").textContent=r.comparison ? (r.familiar?"Practice world · separate seeds":"World excluded from practice") : "Simulation detail";
+  const description = current.protocol.descriptions?.[key]??(simulations[key]??searchLabels[key])[1];
   $("description").textContent = r.confirmed===undefined ? description :
     description.replace("80%", "70%")+" Confirmed in "+r.confirmed+" of "+current.protocol.plan.seeds+" trials.";
   $("score").textContent = r.brier.toFixed(4);
@@ -113,14 +147,35 @@ function inspect(key) {
   for (const b of r.calibration) {
     count+=b.count;
     const low=Math.round(b.lower*100);
-    row($("ranges"),[low+"–"+(low+10)+"%",fmt(b.count)+(b.count<100?" · sparse":""),pct(b.predicted),pct(b.observed)]);
+    const cells=[low+"–"+(low+10)+"%",fmt(b.count)+(b.count<100?" · sparse":""),pct(b.predicted),pct(b.observed)];
+    if (r.comparison) cells.push(pct(b.oracle),pct(b.low)+"–"+pct(b.high)+(b.flagged?" · warning":""));
+    row($("ranges"),cells);
     svg += '<circle cx="'+(48+288*b.predicted)+'" cy="'+(176-160*b.observed)+
       '" r="5" stroke="#5842ce" stroke-width="2" fill="'+(b.count<100?"white":"#5842ce")+'"/>';
+  }
+  $("truth").hidden=$("band").hidden=$("calwarning").hidden=!r.comparison;
+  if (r.comparison) {
+    $("calwarning").textContent=r.warnings+" calibration warnings. Expand the table for simulated true means and simultaneous uncertainty limits.";
   }
   $("plot").innerHTML=svg+"</svg>";
   $("calnote").textContent=fmt(count)+" forecasts. The dashed line marks perfect calibration. Open circles have fewer than 100 cases.";
   $("scores").innerHTML='<table><thead><tr><th>Model</th><th>Picks</th><th>Test Brier</th></tr></thead><tbody></tbody></table>';
   const body=$("scores").querySelector("tbody");
+  if (r.comparison) {
+    const headers=$("scores").querySelectorAll("th");
+    headers[1].textContent="Brier";
+    headers[2].textContent="Log loss";
+    const extra=document.createElement("th");
+    extra.textContent="Prob. MSE";
+    headers[0].parentNode.append(extra);
+    for (const [k,v] of Object.entries(r.comparison)) {
+      row(body,[k+(k===r.chosen?" ✓":""),...["brier","log_loss","oracle_mse"].map(m=>v[m].loss.toFixed(5))]);
+    }
+    const note=document.createElement("p");
+    note.textContent="✓ marks the prior chosen on validation. Probability MSE measures squared error against the true simulated probability. Lower is better for all three scores.";
+    $("scores").append(note);
+    return;
+  }
   if (r.confirmed!==undefined) {
     const headers=$("scores").querySelectorAll("th");
     headers[0].textContent="Lag rule";
@@ -185,9 +240,11 @@ $("new").onclick=()=>$("settings").showModal();
 $("close").onclick=()=>$("settings").close();
 $("source").onchange=()=>{
   const search=$("source").value==="discover";
-  $("combine").hidden=search;
+  const exam=$("source").value==="exam";
+  $("combine").hidden=search||exam;
+  $("examNote").hidden=!exam;
   $("searchNote").hidden=!search;
-  $("form").elements.protect.disabled=search;
+  $("form").elements.protect.disabled=search||exam;
 };
 $("form").onsubmit=e=>{
   e.preventDefault();

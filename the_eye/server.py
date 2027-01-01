@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock, Thread
 
-from . import discovery, history, stress, training
+from . import discovery, history, stress, training, worlds
 
 STATIC = Path(__file__).with_name("web")
 ASSETS = {"/icon.svg": ("icon.svg", "image/svg+xml"),
@@ -51,20 +51,26 @@ class Runner:
             plan = training.Plan(**spec["plan"])
             scenarios = spec.get("scenarios", training.SCENARIOS)
             search = spec["mode"] == "undirected"
+            exam = spec["mode"] == "fundamentals"
             protected = "aggregation" in spec
         else:
             parent = None
             if (set(data) != {"size", "seeds", "first_seed", "scenario", "protect"}
                     or any(type(data[k]) is not int for k in ("size", "seeds", "first_seed"))
                     or type(data["protect"]) is not bool
-                    or data["scenario"] not in ("all", "discover", *stress.SCENARIOS)):
+                    or data["scenario"] not in ("all", "discover", "exam", *stress.SCENARIOS)):
                 raise ValueError("Invalid simulation settings.")
             plan = training.Plan(data["size"], data["seeds"], data["first_seed"])
             scenarios = stress.SCENARIOS if data["scenario"] == "all" else [data["scenario"]]
             search = data["scenario"] == "discover"
+            exam = data["scenario"] == "exam"
             if search:
                 scenarios = discovery.SCENARIOS
+            if exam:
+                scenarios = worlds.SCENARIOS
             protected = data["protect"]
+        if exam and len(scenarios)*plan.seeds*plan.size > 1_280_000:
+            raise ValueError("For exams over 1,280,000 observations use the terminal.")
         max_seeds = 200 if search and plan.size <= 1000 else 50
         if plan.seeds > max_seeds or plan.size > 10000 or plan.first_seed > 10**9:
             raise ValueError("For larger experiments use the terminal.")
@@ -73,14 +79,16 @@ class Runner:
                 raise ValueError("An experiment is already running.")
             self.status = dict(state="running", job=self.status["job"] + 1,
                                done=0, total=len(scenarios)*plan.seeds)
-            Thread(target=self.execute, args=(parent, plan, scenarios, protected, search),
+            Thread(target=self.execute, args=(parent, plan, scenarios, protected, search, exam),
                    daemon=True).start()
             return self.status.copy()
 
-    def execute(self, parent, plan, scenarios, protected, search):
+    def execute(self, parent, plan, scenarios, protected, search, exam):
         try:
             if parent is not None:
                 run = history.replay(self.path, parent, self.progress)
+            elif exam:
+                run = history.run_exam(self.path, plan, scenarios, progress=self.progress)
             elif search:
                 run = history.discover(self.path, plan, progress=self.progress)
             else:

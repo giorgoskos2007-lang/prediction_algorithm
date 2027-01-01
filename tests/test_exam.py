@@ -1,4 +1,7 @@
 import json
+from contextlib import redirect_stdout
+from io import StringIO
+from the_eye.__main__ import main
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -71,6 +74,17 @@ class ExamTests(unittest.TestCase):
         b["metrics"]["previous"]["log_loss"] += 0.01
         with self.assertRaises(ValueError):
             exam.summarize([a, b])
+
+    def test_cli_exam_report_and_summary(self):
+        with TemporaryDirectory() as folder:
+            cli = ["the_eye", "--db", str(Path(folder) / "db")]
+            with patch("sys.argv", cli+["exam", "--scenario", "rare", "--seeds", "2",
+                                         "--size", "100"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertIn("Probability MSE", out.getvalue())
+            with patch("sys.argv", cli+["summary", "1"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(json.loads(out.getvalue())["results"]["rare"]["count"], 40)
 
     def test_history_and_paired_seeds(self):
         with TemporaryDirectory() as folder:
