@@ -49,6 +49,18 @@ To compare the JavaScript learner with every saved test forecast and check the c
 
 For the abrupt reversal follow-up, run `python3 -m the_eye exam --size 2500 --seeds 16 --first-seed 5000 --workers 2`. Substitute the returned ID for 9 in `python3 -m the_eye guard 9 > runs/guard-9.json`. This read-only analysis combines both engines' forecasts one step at a time, verifies the cumulative Brier bound and returns the full comparison as JSON. It never replaces a saved forecast.
 
+## Run the adaptive forecasting experiments
+
+From the repository root, choose two new output directories. Both experiments run on two worker processes and leave the browser model and SQLite history unchanged.
+
+```sh
+python3 -m the_eye.research runs/research-1
+python3 -m the_eye.followup runs/research-1 runs/research-2
+python3 -m unittest discover -s tests -v
+```
+
+Open each `report.json` for paired scores, reversal windows and calibration by range. The first run records the frozen practice bank, candidate scores and selection. Both save the plan and all exam predictions. See [methods and results](docs/adaptation.md) before interpreting the simulations.
+
 ## Reproduce the research
 
 ```sh
@@ -128,3 +140,16 @@ The historical frequency describes a group of past cases. The forecast can diffe
 The [roadmap](docs/roadmap.md) tracks development milestones. See [AGENTS.md](AGENTS.md) for development and evaluation standards.
 
 See the [session log](docs/sessions.md) for recent decisions and next steps.
+
+## Evaluate dynamic selection and memory
+
+Run the [paired tournament](docs/tournament.md) on Python 3.11+ with the standard library. The first command stops after two trials. The second resumes the same directory and finishes the remaining trials. The third audits the complete trial matrix and writes scores.json and scores.csv in that directory.
+
+```sh
+python3 -m the_eye.rounds runs/rounds --budget 2
+python3 -m the_eye.rounds runs/rounds
+python3 -m the_eye.round_report runs/rounds
+python3 -m unittest discover -s tests -v
+```
+
+Use one runner per directory. Ctrl+C interrupts the run. Restart with the same code, Python version and folder to reuse completed trial files. Unfinished work runs again. Use a fresh directory for a changed implementation. Each file with the .trial extension starts with a SHA-256 checksum line followed by JSON. These files contain research outputs and stay separate from the browser database.

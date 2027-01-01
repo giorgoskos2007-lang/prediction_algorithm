@@ -20,12 +20,13 @@ The local web interface comes first, with mouse and keyboard navigation. A deskt
 - [x] **Train and select models on simulated data.** See the [first results](training.md) and [memory checks](memory.md).
 - [x] **Stress-test model selection.** Compared six processes against a learned rate and followed up on [the reversal failure](stress.md) with fresh seeds.
 - [x] **Audit historical retrieval.** Tested [cutoffs, replay exclusion and reserved streams](memory.md).
-- [ ] **Test reuse of findings.** Compare against no retrieval on fresh streams before adopting a transfer rule.
+- [x] **Test reuse of findings.** Compared [practice retrieval](adaptation.md) against no transfer on two fresh simulated exams. Keep transfer experimental.
 - [x] **Complete the first visual workflow.** Tested simulation, inspection, restart, history and replay by keyboard and mouse in Chromium.
 - [ ] **Package the desktop version.** Reuse the web workflow and verify that saved experiments remain accessible.
 - [x] **Discover events without a prompt.** Evaluated a bounded [blind search](discovery.md) across 200 simulated families, with fair independent controls.
 - [x] **Build a fundamentals exam.** Compared the [online learner](learner.md) with the previous engine across [16 simulations](fundamentals.md), including irregular shifts, rare events and biased controls.
 - [x] **Inspect individual forecasts offline.** The [interactive demo](../README.md#offline-demo) replays each simulation, shows the weights of all 55 experts and accepts custom binary sequences. Its learner reproduced all 256,000 primary forecasts within rounding error.
+- [x] **Search bounded combinations.** Evaluated 15 combinations and a [fresh follow-up](adaptation.md). No change to the active model.
 - [ ] **Improve calibration during shifts.** Resolve the remaining warnings on gradual drift, hidden state, reversal and recurrence. Evaluate on new cases.
 - [ ] **Evaluate transfer of learned weights.** Investigate the disagreement between validation and exam rankings before relying on a shared prior.
 - [ ] **Find and collect online data.** Start with one public source. Verify usage terms, record when observations became available and check that repeat imports avoid duplicates.
@@ -33,6 +34,7 @@ The local web interface comes first, with mouse and keyboard navigation. A deskt
 - [ ] **Track performance over time.** Save forecasts before outcomes arrive. Compare calibration and errors across seasons. Test updated methods on fresh observations.
 - [ ] **Try another domain.** For example, estimate the chance that a stock closes higher next session. Compare forecasts with and without suggestions from earlier domains under the same search budget. Record whether transfer helped, hurt or made no measurable difference.
 - [x] **Add optional terminal controls.** Browser and terminal share results and exact replay through the history module.
+- [x] **Evaluate dynamic selection and pattern discovery.** Compared seven strategies across [24 simulations](tournament.md) with bounded search and checkpoint recovery. Independent controls still favor the original learner.
 - [ ] **Test automated model design.** Generate a new candidate from allowed operations. Verify that invalid candidates are rejected, resource limits work and the evaluator remains unchanged.
 - [ ] **Enable continuous research.** Test pause, resume, cancellation, budget exhaustion and recovery after interruption without duplicating forecasts.
 

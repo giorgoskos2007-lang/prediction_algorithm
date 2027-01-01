@@ -16,7 +16,7 @@ The `evidence` command streams JSON lines for original trials saved strictly bef
 
 The audit drops replay rows and matches reserved streams by generator version, scenario and seed. It also excludes renamed copies and deduplicates results using the first 60 training bits, keeping the earliest eligible record. This conservative rule can exclude unrelated streams sharing a prefix. It cannot identify arbitrary transformations or shifted copies. It is specific to these simulations. Full records, including excluded alternatives, remain available by ID.
 
-No forecasts currently consume retrieved evidence. Logging interrupted jobs and transfer across domains remain future work.
+The [adaptive experiments](adaptation.md) retrieve weights from a separate frozen practice snapshot. Browser forecasts do not consume historical evidence. Logging interrupted jobs and transfer across domains remain future work.
 
 ## Proposed records
 
