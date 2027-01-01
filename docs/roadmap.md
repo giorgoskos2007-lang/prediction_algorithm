@@ -29,13 +29,15 @@ The local web interface comes first, with mouse and keyboard navigation. A deskt
 - [x] **Search bounded combinations.** Evaluated 15 combinations and a [fresh follow-up](adaptation.md). No change to the active model.
 - [ ] **Improve calibration during shifts.** Resolve the remaining warnings on gradual drift, hidden state, reversal and recurrence. Evaluate on new cases.
 - [ ] **Evaluate transfer of learned weights.** Investigate the disagreement between validation and exam rankings before relying on a shared prior.
+- [x] **Import a pinned public dataset.** Verified [Seattle precipitation](observations.md) for a [600-day retrospective replay](weather.md). Original publication times remain unknown.
 - [ ] **Find and collect online data.** Start with one public source. Verify usage terms, record when observations became available and check that repeat imports avoid duplicates.
 - [ ] **Forecast a real event.** One option is next-day rainfall of at least 1 mm at a single station. Verify observation availability and compare against a seasonal benchmark.
 - [ ] **Track performance over time.** Save forecasts before outcomes arrive. Compare calibration and errors across seasons. Test updated methods on fresh observations.
 - [ ] **Try another domain.** For example, estimate the chance that a stock closes higher next session. Compare forecasts with and without suggestions from earlier domains under the same search budget. Record whether transfer helped, hurt or made no measurable difference.
 - [x] **Add optional terminal controls.** Browser and terminal share results and exact replay through the history module.
 - [x] **Evaluate dynamic selection and pattern discovery.** Compared seven strategies across [24 simulations](tournament.md) with bounded search and checkpoint recovery. Independent controls still favor the original learner.
-- [ ] **Test automated model design.** Generate a new candidate from allowed operations. Verify that invalid candidates are rejected, resource limits work and the evaluator remains unchanged.
+- [x] **Test bounded automated model design.** [Boolean formulas](formulas.md), [lag memory](library.md) and context trees were compared in the [expedition](expedition.md) and [follow-up](confirmation.md). The active learner remains unchanged.
+- [x] **Verify finite research jobs.** Tested pause, cancellation, sibling failure, fingerprints and restart. Continuous scheduling and crash testing are still open.
 - [ ] **Enable continuous research.** Test pause, resume, cancellation, budget exhaustion and recovery after interruption without duplicating forecasts.
 
 ## First experiment protocol

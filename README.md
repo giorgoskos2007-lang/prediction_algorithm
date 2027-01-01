@@ -153,3 +153,31 @@ python3 -m unittest discover -s tests -v
 ```
 
 Use one runner per directory. Ctrl+C interrupts the run. Restart with the same code, Python version and folder to reuse completed trial files. Unfinished work runs again. Use a fresh directory for a changed implementation. Each file with the .trial extension starts with a SHA-256 checksum line followed by JSON. These files contain research outputs and stay separate from the browser database.
+
+## Run the branch comparisons
+
+The [simulation study](docs/expedition.md) and [Seattle replay](docs/weather.md) are separate research workflows. The active application still uses its existing learner. The research runner uses Python 3.11+ on Linux with two workers and a POSIX file lock. Use an empty directory for a new implementation. The commands below show a four-trial stop followed by a resume.
+
+```sh
+python3 -m the_eye.expedition runs/replication --budget 4
+python3 -m the_eye.expedition runs/replication --seconds 900
+python3 -m the_eye.expedition_report runs/replication
+python3 -m the_eye.explorer runs/replication runs/explorer.html
+python3 -m the_eye.confirmation runs/confirmation
+```
+
+Open the HTML locally in a browser that permits scripts in local files. The explorer reads only its embedded results. The [follow-up](docs/confirmation.md) saves a separate comparison.csv and summary.record. Use `the_eye.rounds.load(Path(...))` to read checksum-prefixed records and trials.
+
+The expedition budget limits newly started trials. Each batch contains up to two trials. Create an empty PAUSE file in its folder to stop after the current batch, move the marker away and rerun to resume. CANCEL records a permanent stop for that folder. The time limit is checked between batches and can overrun by setup or batch time. Completed trials survive restarts. A worker exception logs the failure, saves any successful sibling and stops the run. Resume after checking the failure. The separate confirmation command always uses a fixed matrix and resumes completed trials. It has no PAUSE or CANCEL markers.
+
+For a new weather replay, use unused output filenames. The importer can reuse the verified cache in the archive.
+
+```sh
+python3 -m the_eye.observations runs/seattle-weather.csv
+python3 -m the_eye.weather_exam runs/seattle-weather.csv runs/weather.json
+python3 -m the_eye.weather_report runs/weather.json runs/weather.csv
+python3 -m the_eye.weather_view runs/weather.json runs/weather.html
+python3 -m unittest discover -s tests -v
+```
+
+Use the matching Python version and source revision for existing run directories. The archive contains the full earlier expedition and a byte-identical set of trial records regenerated with the repaired runner. Use runs/replication for current reports. To regenerate HTML or weather results alongside existing files, choose new output names.
