@@ -181,3 +181,16 @@ python3 -m unittest discover -s tests -v
 ```
 
 Use the matching Python version and source revision for existing run directories. The archive contains the full earlier expedition and a byte-identical set of trial records regenerated with the repaired runner. Use runs/replication for current reports. To regenerate HTML or weather results alongside existing files, choose new output names.
+
+## Review the final comparison
+
+The [adaptive validation study](docs/validation.md) narrows formula admission using a separate validation period. Run these commands after generating the two HTML views and confirmation summary above. The dashboard embeds every view and can be copied as a single file.
+
+```sh
+python3 -m the_eye.validation runs/validation
+python3 -m the_eye.validation_report runs/validation
+python3 -m the_eye.decision_view runs runs/review.html
+CHROMIUM=/usr/bin/chromium node tests/review.cjs runs/review.html
+```
+
+The optional last command uses Playwright with Chromium to verify phone and desktop layouts. The dashboard requires local JavaScript. The Seattle view also works on its own without JavaScript.
