@@ -1,6 +1,6 @@
 // Optional Chromium integration test. Isolate both input modes from real history.
 const {chromium} = require("playwright");
-const {spawn} = require("node:child_process");
+const {spawn,execFileSync} = require("node:child_process");
 const {once} = require("node:events");
 const {mkdtempSync, rmSync} = require("node:fs");
 const {join} = require("node:path");
@@ -56,6 +56,12 @@ async function scenario(browser, keyboard) {
     await activate("#cal summary");
     await page.waitForSelector("#ranges tr");
     const scores = await page.locator("#exact").textContent();
+    const cli = execFileSync("python3",["-m","the_eye","--db",db,"show","1"],{encoding:"utf8"});
+    const losses = [...cli.matchAll(/\| Brier ([0-9.]+) \| benchmark ([0-9.]+)/g)];
+    assert.equal(losses.length,6);
+    assert.deepEqual(await page.locator("#exact tr").evaluateAll(rows =>
+      rows.map(row=>[row.cells[1].textContent,row.cells[2].textContent])),
+      losses.map(m=>[m[1],m[2]]));
     await page.close();
     await stop();
     page=await launch();
@@ -78,6 +84,14 @@ async function scenario(browser, keyboard) {
       await activate('[data-key="noise-c"]');
       await activate("#models");
       await check("#scores","Lag rule");
+    }
+    if (!keyboard) {
+      await activate("#new");
+      await activate("#form .primary");
+      await activate("#cancel");
+      await page.waitForSelector("#job",{state:"hidden"});
+      await activate("#history");
+      assert.equal(await page.locator("#records tr").count(),2);
     }
     assert.deepEqual(errors,[]);
     await page.close();

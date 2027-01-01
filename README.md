@@ -2,14 +2,45 @@
 
 The Eye is a research project for discovering patterns and estimating event probabilities. The long-term goal is to apply this process across different domains and improve forecasts as new outcomes arrive.
 
-**Status** — The first training engine runs locally on simulated binary sequences. A local web application is planned first, followed by a desktop version.
+**Status** — The local browser workspace and terminal run simulated binary forecasts. Real data and desktop packaging are still open.
+
+## Open the forecast lab
+
+From the repository root with Python 3.11+ and SQLite, run the following command.
+
+```sh
+python3 -m the_eye serve
+```
+
+Open [the local workspace](http://127.0.0.1:8765). The server binds to loopback on the computer running Python. Use `--port` to change the port. No external packages or accounts are required.
+
+An empty history shows a labeled [reference summary](the_eye/web/reference.json) from the protected stress suite. **New experiment** runs one simulation, all six stress tests, or a blind event search. Select a row to compare calibration and model scores. Expand the tables for exact values. **History** reopens saved results. **Replay** verifies the original protocol and forecasts before saving a linked copy. Cancellation before saving leaves no partial batch.
+
+## Reproduce the research
+
+```sh
+python3 -m the_eye stress --first-seed 500 --seeds 50
+python3 -m the_eye stress --protect --first-seed 700 --seeds 50
+python3 -m the_eye discover --first-seed 900 --seeds 200
+```
+
+Read the [stress results](docs/stress.md) for the abrupt reversal failure and the follow-up with online aggregation. The [event search](docs/discovery.md) records all 36 candidate rules per stream, including failures. These seeds reproduce published results. Use fresh seeds for new evaluations.
+
+To audit earlier evidence, substitute the reserved run ID and a UTC cutoff at or before that run's timestamp in `python3 -m the_eye evidence 5 --before 2027-01-01T00:30:00Z`. The [memory notes](docs/memory.md) describe exclusions.
+
+## Verify the workspace
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+An optional browser test requires Node.js and Playwright with Chromium. Run `node tests/browser.cjs` or set the executable explicitly with `CHROMIUM=/usr/bin/chromium node tests/browser.cjs`. It starts temporary servers and separate databases, runs the mouse and keyboard workflows, restarts the server and checks replay.
 
 ## Run the training experiment
 
 Use Python 3.11 or newer with SQLite support. The first experiment uses only the standard library. Run these commands from the repository root.
 
 ```sh
-python3 -m unittest discover -s tests -v
 python3 -m the_eye train
 python3 -m the_eye history
 ```
@@ -26,7 +57,7 @@ A replay checks the engine fingerprint, Python version and every trial before sa
 
 ## Using The Eye
 
-The primary interface will be a visual workspace. You should be able to start an experiment, inspect the forecast and revisit previous results using either a mouse or a keyboard. Optional terminal controls will support advanced workflows.
+The workspace supports mouse and keyboard controls. The terminal also supports full JSON export, evidence audits and larger batches.
 
 Over time, The Eye should be able to run unattended and design new models and algorithms in a controlled environment. Mathematical correctness, scientific validation, reproducibility and a modular design take priority over rapid feature development.
 

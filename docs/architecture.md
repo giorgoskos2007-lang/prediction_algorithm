@@ -2,11 +2,13 @@
 
 ## First usable version
 
-The training engine uses Python and a local SQLite database. The first visual application will run in a local browser. A later desktop version will reuse the same engine and experiment history.
+The training engine uses Python and a local SQLite database. The first visual application runs in a local browser. A later desktop version will reuse the same engine and experiment history.
 
-The current entry point in `the_eye/__main__.py` calls the experiment history in `the_eye/history.py`. Training and evaluation in `the_eye/training.py` take no dependency on the terminal, storage or a future user interface. The browser workflow below is planned.
+The current entry point in `the_eye/__main__.py` calls the experiment history in `the_eye/history.py`. Training and evaluation in `the_eye/training.py` take no dependency on the terminal, storage or a future user interface. The optional local server in `the_eye/server.py` serves static HTML, CSS and JavaScript from `the_eye/web/`. Both clients call the same history and summary functions. The original engine stays unchanged for old fingerprints. The [stress suite](stress.md), aggregation and [event search](discovery.md) use separate modules.
 
-The first version should answer one question. Can The Eye learn a useful pattern in a simulated sequence and avoid claiming an advantage on independent noise?
+The browser starts one bounded job at a time. It polls for progress and can request cancellation between trials until saving starts. Original two-source replays check cancellation once after computation. An interrupted or cancelled job has no saved batch. The local HTTP server requires same-origin JSON writes and a loopback host. Do not expose it as a public service.
+
+The first version asks one question. Can The Eye learn a useful pattern in a simulated sequence and avoid claiming an advantage on independent noise?
 
 | View | What the user can do | How to verify it |
 | --- | --- | --- |
@@ -18,7 +20,7 @@ Use labeled controls, predictable tab order and visible keyboard focus. Preserve
 
 ## Responsibilities
 
-- The interface submits an experiment specification and reads progress and results. A future terminal client can use the same operations.
+- The interface submits an experiment specification and reads progress and results. The terminal uses the same experiment functions synchronously.
 - The experiment runner records settings, splits observations by time and manages cancellation. It gives discovery methods only the data allowed at that stage.
 - Discovery proposes patterns and candidate models. The evaluator selects a method using validation data, then scores the frozen choice on reserved observations.
 - The [experiment history](memory.md) stores specifications, forecasts, outcomes and failures. Replays create linked runs so earlier records remain available.

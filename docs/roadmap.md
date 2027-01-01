@@ -11,23 +11,25 @@ The local web interface comes first, with mouse and keyboard navigation. A deskt
 ## Open decisions
 
 - Which real event and time horizon should come first? Where will the observations come from?
-- Choose the web framework for the [visual workflow](architecture.md). The training engine uses Python and SQLite.
+- Should the [local workspace](architecture.md) move beyond the standard library for desktop packaging?
 
 ## Proposed milestones
 
 - [x] Document the vision and evaluation standards.
 - [x] Define Cloud start and end commands and keep a [session log](sessions.md).
 - [x] **Train and select models on simulated data.** See the [first results](training.md) and [memory checks](memory.md).
-- [ ] **Stress-test model selection.** Add a pattern that requires two observations, a changing pattern and independent draws with an unknown base rate. Compare with a learned constant predictor on fresh seeds.
-- [ ] **Test reuse of findings.** Verify that retrieval excludes future evidence before introducing historical findings into training.
-- [ ] **Complete the first visual workflow.** Start a simulation, compare results and reopen a saved run after restart. Test the entire flow once with only the keyboard and once with only the mouse.
+- [x] **Stress-test model selection.** Compared six processes against a learned rate and followed up on [the reversal failure](stress.md) with fresh seeds.
+- [x] **Audit historical retrieval.** Tested [cutoffs, replay exclusion and reserved streams](memory.md).
+- [ ] **Test reuse of findings.** Compare against no retrieval on fresh streams before adopting a transfer rule.
+- [x] **Complete the first visual workflow.** Tested simulation, inspection, restart, history and replay by keyboard and mouse in Chromium.
 - [ ] **Package the desktop version.** Reuse the web workflow and verify that saved experiments remain accessible.
-- [ ] **Discover events without a prompt.** Give the system several simulated series, including independent noise. Log all proposed events and freeze the shortlist before testing on fresh draws. Measure false discoveries across repeated runs.
+- [x] **Discover events without a prompt.** Evaluated a bounded [blind search](discovery.md) across 200 simulated families, with fair independent controls.
+- [ ] **Improve calibration during shifts.** Predeclare a new test with irregular changes and biased controls. Measure calibration as well as mean loss.
 - [ ] **Find and collect online data.** Start with one public source. Verify usage terms, record when observations became available and check that repeat imports avoid duplicates.
 - [ ] **Forecast a real event.** One option is next-day rainfall of at least 1 mm at a single station. Verify observation availability and compare against a seasonal benchmark.
 - [ ] **Track performance over time.** Save forecasts before outcomes arrive. Compare calibration and errors across seasons. Test updated methods on fresh observations.
 - [ ] **Try another domain.** For example, estimate the chance that a stock closes higher next session. Compare forecasts with and without suggestions from earlier domains under the same search budget. Record whether transfer helped, hurt or made no measurable difference.
-- [ ] **Add optional terminal controls.** Replay a saved experiment and verify agreement with the visual interface.
+- [x] **Add optional terminal controls.** Browser and terminal share results and exact replay through the history module.
 - [ ] **Test automated model design.** Generate a new candidate from allowed operations. Verify that invalid candidates are rejected, resource limits work and the evaluator remains unchanged.
 - [ ] **Enable continuous research.** Test pause, resume, cancellation, budget exhaustion and recovery after interruption without duplicating forecasts.
 

@@ -6,7 +6,15 @@ Persistent memory should let a future run answer three questions. What have we t
 
 Each completed batch occupies one SQLite row with a UTC timestamp, protocol, optional replay parent and all simulated trials. Each trial retains the observations, chronological boundaries, fitted tables, validation scores, selected depth, test probabilities and final score. Forecast index zero refers to the target at the test boundary. See [training](training.md) for details.
 
-Replaying a past batch never consults later runs. Automatic retrieval of prior findings, logging interrupted jobs and reuse across domains remain future work.
+The [stress suite](stress.md) also stores selected and alternative scores, validation thresholds and update settings. For protected runs, saved forecasts and calibration describe the aggregate. The selected label identifies the model given extra initial weight. The [blind search](discovery.md) retains all candidate lag rules and confirmation decisions.
+
+### Historical evidence audit
+
+The `evidence` command streams JSON lines for original trials saved strictly before an explicit UTC cutoff and earlier in insertion order than a designated reserved batch. The cutoff cannot follow the reserved batch timestamp. Times have one-second resolution, so simultaneous records are excluded conservatively. Use a cutoff from before the experiment began. The database records completion time only.
+
+The audit drops replay rows and matches reserved streams by generator version, scenario and seed. It also excludes renamed copies and deduplicates results using the first 60 training bits, keeping the earliest eligible record. This conservative rule can exclude unrelated streams sharing a prefix. It cannot identify arbitrary transformations or shifted copies. It is specific to these simulations. Full records, including excluded alternatives, remain available by ID.
+
+No forecasts currently consume retrieved evidence. Logging interrupted jobs and transfer across domains remain future work.
 
 ## Proposed records
 
