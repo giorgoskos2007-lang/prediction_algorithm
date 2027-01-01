@@ -183,6 +183,12 @@ $("models").onclick=()=>tab(false);
 $("calibration").onclick=()=>tab(true);
 $("new").onclick=()=>$("settings").showModal();
 $("close").onclick=()=>$("settings").close();
+$("source").onchange=()=>{
+  const search=$("source").value==="discover";
+  $("combine").hidden=search;
+  $("searchNote").hidden=!search;
+  $("form").elements.protect.disabled=search;
+};
 $("form").onsubmit=e=>{
   e.preventDefault();
   const data=Object.fromEntries(new FormData(e.target));

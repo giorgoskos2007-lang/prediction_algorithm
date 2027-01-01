@@ -63,6 +63,14 @@ class WebTests(unittest.TestCase):
         self.call("/api/job", {"replay": 3}, 202)
         self.assertEqual(self.wait()["run"], 4)
 
+    def test_event_search(self):
+        self.call("/api/job", SETTINGS | dict(scenario="discover", protect=False), 202)
+        self.wait()
+        result = self.call("/api/runs/1")
+        self.assertEqual(result["protocol"]["mode"], "undirected")
+        self.assertIn("confirmed", result["results"]["noise-a"])
+        self.assertNotIn("aggregation", result["protocol"])
+
     def test_cancel_before_save_and_prevent_overlap(self):
         started, release = threading.Event(), threading.Event()
         original = stress.evaluate

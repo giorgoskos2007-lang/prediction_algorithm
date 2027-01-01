@@ -90,14 +90,15 @@
   <form id="form">
     <div class="heading"><h2 id="dialogTitle">New experiment</h2><button type="button" aria-label="Close" id="close">×</button></div>
     <p>Predict the next bit in a simulated sequence.</p>
-    <label>Simulation<select name="scenario" id="source"><option value="all">All six simulations</option></select></label>
+    <label>Simulation<select name="scenario" id="source"><option value="all">All six stress tests</option><option value="discover">Blind event search</option></select></label>
     <label>Observations per sequence<input type="number" required name="size" min="100" step="5" max="10000" value="2000"></label>
     <div class="fields">
       <label>Seeds<input type="number" name="seeds" required min="2" max="50" value="10"></label>
       <label>First seed<input type="number" name="first_seed" required min="0" max="1000000000" value="100"></label>
     </div>
-    <label class="check"><input type="checkbox" name="protect" checked> Combine models online</label>
-    <p>Update weights after each outcome. Uncheck to keep the validation winner after fallback.</p>
+    <div id="combine"><label class="check"><input type="checkbox" name="protect" checked> Combine models online</label>
+    <p>Update weights after each outcome. Uncheck to keep the validation winner after fallback.</p></div>
+    <p id="searchNote" hidden>Search 36 lag rules in each of six streams. Three independent controls measure false discoveries.</p>
     <button class="primary">Run experiment</button>
   </form>
 </dialog>

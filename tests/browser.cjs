@@ -66,6 +66,19 @@ async function scenario(browser, keyboard) {
     assert.equal(await page.locator("#exact").textContent(),scores);
     await activate("#history");
     await check("#records","replay of #1");
+    if (keyboard) {
+      await activate("#new");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Home");
+      await page.keyboard.press("ArrowDown");
+      await page.waitForSelector("#searchNote");
+      await activate("#form .primary");
+      await check("#run","Run #3");
+      await check("#method","Event search");
+      await activate('[data-key="noise-c"]');
+      await activate("#models");
+      await check("#scores","Lag rule");
+    }
     assert.deepEqual(errors,[]);
     await page.close();
     console.log(keyboard?"Keyboard":"Mouse","start, inspect, restart, history and replay passed");
