@@ -25,6 +25,7 @@ The local web interface comes first, with mouse and keyboard navigation. A deskt
 - [ ] **Package the desktop version.** Reuse the web workflow and verify that saved experiments remain accessible.
 - [x] **Discover events without a prompt.** Evaluated a bounded [blind search](discovery.md) across 200 simulated families, with fair independent controls.
 - [x] **Build a fundamentals exam.** Compared the [online learner](learner.md) with the previous engine across [16 simulations](fundamentals.md), including irregular shifts, rare events and biased controls.
+- [x] **Inspect individual forecasts offline.** The [interactive demo](../README.md#offline-demo) replays each simulation, shows the weights of all 55 experts and accepts custom binary sequences. Its learner reproduced all 256,000 primary forecasts within rounding error.
 - [ ] **Improve calibration during shifts.** Resolve the remaining warnings on gradual drift, hidden state, reversal and recurrence. Evaluate on new cases.
 - [ ] **Evaluate transfer of learned weights.** Investigate the disagreement between validation and exam rankings before relying on a shared prior.
 - [ ] **Find and collect online data.** Start with one public source. Verify usage terms, record when observations became available and check that repeat imports avoid duplicates.
