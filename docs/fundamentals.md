@@ -19,3 +19,9 @@ On separate validation seeds 2100–2111 compare the default and fitted distribu
 - Investigate calibration on switch and irregular change separately. Report empirical bin frequencies and counts including sparse ranges. Assess the locked learner's calibration warnings at a combined 5% error budget over 16 worlds and both exam sizes. Report average squared conditional error on switching against the same previous engine on the same streams. A reduction in error does not certify calibration. The small exam is a stress test, not a second opportunity to pass the primary target.
 
 Development uses seeds 100–119. Replaying a batch or repeating these examination seeds supplies no independent evidence. After any exam-informed change, reserve new seeds and version the design before evaluating again.
+
+## Follow-up plan for abrupt reversals
+
+The locked 2,500-bit exam exposed one regression versus the earlier engine. On abrupt reversal the new learner scored 0.1707092 versus 0.1676035. Leave the first exam and learner untouched. On new seeds 5000–5015, rerun all 16 worlds at length 2,500. Before scoring, give the two engines equal initial mass. Combine their next probabilities using the binary squared-loss Aggregating Algorithm from the [previous study](stress.md). Update weights only after that outcome arrives. No observation from the final period influences the initial mass.
+
+Check the cumulative bound against **both** engines in every stream. With 500 scored observations it limits excess mean Brier to log(2)/1000, about 0.0006932. Check whether reversal improves versus the learner and report average changes versus both engines on all worlds. Also report conditional probability error, log loss and calibration warnings with a separate 5% budget over the 16 worlds. Retain the combination as an optional analysis. Do not silently replace either model or retrospectively change the first exam.
