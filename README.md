@@ -194,3 +194,20 @@ CHROMIUM=/usr/bin/chromium node tests/review.cjs runs/review.html
 ```
 
 The optional last command uses Playwright with Chromium to verify phone and desktop layouts. The dashboard requires local JavaScript. The Seattle view also works on its own without JavaScript.
+
+## External checks and forecast tracking
+
+Reproduce the [geographic and simulation comparisons](docs/external-results.md) with the following commands. Use a new directory for the two-city replay. To regenerate from the archive, change the output directory and HTML filename, leaving saved ledgers intact.
+
+```sh
+python3 -m the_eye.generalization runs/generalization
+python3 -m the_eye.observations runs/seattle-weather.csv
+python3 -m the_eye.external runs/weather.csv
+python3 -m the_eye.city_replay runs/seattle-weather.csv runs/weather.csv runs/cities
+python3 -m the_eye.timeline runs/cities runs/timeline.html
+python3 -m the_eye.ledger "runs/cities/New York-2.sqlite3" --mode replay summary --as-of 2014-05-12T00:00Z
+python3 -m unittest discover -s tests -v
+CHROMIUM=/usr/bin/chromium node tests/timeline.cjs runs/timeline.html
+```
+
+Open the standalone timeline locally with JavaScript enabled. The last optional command checks the controls at two browser widths using Playwright. [Ledger instructions](docs/ledger.md) cover issuing forecasts, recording subsequent outcomes, preserving corrections and reporting only the evidence available at a cutoff. Keep live logs separate from historical replay files. The archive contains replay examples only.

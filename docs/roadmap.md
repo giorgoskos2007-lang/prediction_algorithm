@@ -32,6 +32,7 @@ The local web interface comes first, with mouse and keyboard navigation. A deskt
 - [x] **Import a pinned public dataset.** Verified [Seattle precipitation](observations.md) for a [600-day retrospective replay](weather.md). Original publication times remain unknown.
 - [ ] **Find and collect online data.** Start with one public source. Verify usage terms, record when observations became available and check that repeat imports avoid duplicates.
 - [ ] **Forecast a real event.** One option is next-day rainfall of at least 1 mm at a single station. Verify observation availability and compare against a seasonal benchmark.
+- [x] **Build forecast tracking and test transfer.** The [ledger](ledger.md) separates live forecasts from replays. [External checks](external-results.md) cover New York and six new simulation families.
 - [ ] **Track performance over time.** Save forecasts before outcomes arrive. Compare calibration and errors across seasons. Test updated methods on fresh observations.
 - [ ] **Try another domain.** For example, estimate the chance that a stock closes higher next session. Compare forecasts with and without suggestions from earlier domains under the same search budget. Record whether transfer helped, hurt or made no measurable difference.
 - [x] **Add optional terminal controls.** Browser and terminal share results and exact replay through the history module.
