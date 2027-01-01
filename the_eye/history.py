@@ -8,7 +8,7 @@ from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 
-from . import aggregate, discovery, stress, training
+from . import aggregate, discovery, exam, stress, training, worlds
 
 
 def connect(path: Path):
@@ -98,9 +98,22 @@ def run_stress(path: Path, plan: training.Plan, scenarios=stress.SCENARIOS,
     return save(path, spec, trials, parent)
 
 
-def replay(path: Path, run_id: int, progress=None) -> int:
+def run_exam(path: Path, plan: training.Plan, scenarios=worlds.SCENARIOS,
+             parent=None, progress=None, workers=1) -> int:
+    spec = exam.specification(plan, scenarios)
+    spec.update(engine=sha256(Path(exam.__file__).read_bytes()).hexdigest(),
+                python=platform.python_version())
+    if parent is not None and load(path, parent)["protocol"] != spec:
+        raise ValueError("exam protocol has changed")
+    trials = exam.experiment(plan, spec, progress, workers)
+    return save(path, spec, trials, parent)
+
+
+def replay(path: Path, run_id: int, progress=None, *, workers=1) -> int:
     spec = load(path, run_id)["protocol"]
     plan = training.Plan(**spec["plan"])
+    if spec["mode"] == "fundamentals":
+        return run_exam(path, plan, spec["scenarios"], run_id, progress, workers)
     if spec["source"] == "discovery-v1":
         return discover(path, plan, run_id, progress)
     if spec["source"] == "stress-v1":
@@ -116,11 +129,23 @@ def summary(record: dict) -> dict:
         summarize = discovery.summarize
     if "aggregation" in spec:
         summarize = aggregate.summarize
+    if spec["mode"] == "fundamentals":
+        summarize = exam.summarize
+        plan = spec["plan"]
+        expected = [(s, seed) for s in spec["scenarios"]
+                    for seed in range(plan["first_seed"], plan["first_seed"] + plan["seeds"])]
+        if ([(t["scenario"], t["seed"]) for t in record["trials"]] != expected
+                or any(t["selected"] != spec["profile"]["selected"]
+                       or len(t["observations"]) != plan["size"] for t in record["trials"])):
+            raise ValueError("trials do not match the stored exam plan")
     results = {}
     for scenario in spec.get("scenarios", training.SCENARIOS):
         trials = [t for t in record["trials"] if t["scenario"] == scenario]
         results[scenario] = summarize(trials)
-    return {k: record[k] for k in ("id", "created", "parent", "protocol")} | {"results": results}
+    report = {k: record[k] for k in ("id", "created", "parent", "protocol")}
+    if spec["mode"] == "fundamentals":
+        report["overview"] = exam.overview(record["trials"], results)
+    return report | {"results": results}
 
 
 def catalog(path: Path) -> list:
