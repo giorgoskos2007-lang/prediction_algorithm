@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from math import sqrt
 from pathlib import Path
 from statistics import fmean
 
@@ -41,7 +42,11 @@ def collect(folder):
             group.append(row)
         groups.append(dict(name=name, **summary(group, alpha)))
         rows.extend(group)
-    return [dict(name="All simulations", **summary(rows, alpha)), *groups]
+    overall = summary(rows, alpha)
+    # The simulation families are fixed strata, each with the same seed count.
+    for key, record in overall["methods"].items():
+        record["se"] = sqrt(sum(g["methods"][key]["se"]**2 for g in groups))/len(groups)
+    return [dict(name="All simulations", **overall), *groups]
 
 
 PAGE = """<!doctype html>

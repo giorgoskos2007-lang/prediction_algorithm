@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 import fcntl
+from hashlib import sha256
 import json
 from pathlib import Path
 import platform
@@ -40,7 +41,7 @@ def plan():
         "the_eye.arena", "the_eye.formulas", "the_eye.library", "the_eye.context_tree",
         "the_eye.expedition"}
     paths = [root/(name.split(".")[-1]+".py") for name in dependencies]
-    code = {p.name: rounds.sha256(p.read_bytes()).hexdigest() for p in paths}
+    code = {p.name: sha256(p.read_bytes()).hexdigest() for p in paths}
     return dict(tasks=list(rounds.TASKS), seeds=list(SEEDS), python=platform.python_version(),
                 primary="portfolio vs combined, equal-weight stream mean Brier",
                 control="noise, biased, rare, near_fair, infrequent", code=code,
@@ -78,8 +79,11 @@ def run(folder, budget, seconds):
                 return "deadline"
         if reason := stop():
             return reason
-        if not (folder/"plan.record").exists() and any(folder.glob("*.trial")):
-            raise ValueError("missing plan")
+        if any(folder.glob("*.trial")):
+            if not (folder/"plan.record").exists():
+                raise ValueError("missing plan")
+            if not (folder/"knowledge.record").exists():
+                raise ValueError("missing knowledge snapshot")
         ensure(folder/"plan.record", plan())
         snapshot = knowledge()
         ensure(folder/"knowledge.record", snapshot)
@@ -99,6 +103,7 @@ def run(folder, budget, seconds):
                 if reason := stop():
                     return reason
                 batch = jobs[i:min(i+2, limit)]
+                errors = []
                 for job, future in [(j, pool.submit(trial, j)) for j in batch]:
                     name, seed, _ = job
                     try:
@@ -106,8 +111,14 @@ def run(folder, budget, seconds):
                     except Exception as exc:
                         with (folder/"failures.jsonl").open("a") as f:
                             print(json.dumps(dict(name=name, seed=seed, error=repr(exc))), file=f)
-                        raise
-                    rounds.save(folder/f"{name}-{seed}.trial", result)
+                        errors.append(exc)
+                    else:
+                        rounds.save(folder/f"{name}-{seed}.trial", result)
+                reason = stop()
+                if errors:
+                    raise errors[0]
+                if reason:
+                    return reason
         return "complete" if limit == len(jobs) else "budget"
 
 
