@@ -43,11 +43,18 @@ def main():
     suite.add_argument("--first-seed", type=int, default=100)
     suite.add_argument("--protect", action="store_true", help="aggregate experts online")
     suite.add_argument("--scenario", action="append", choices=stress.SCENARIOS)
+    commands.add_parser("serve").add_argument("--port", type=int, default=8765)
     commands.add_parser("history")
     for action in ("show", "replay", "export"):
         commands.add_parser(action).add_argument("id", type=int)
     args = parser.parse_args()
     try:
+        if args.command == "serve":
+            from .server import serve
+            if not 0 <= args.port <= 65535:
+                raise ValueError("invalid port")
+            serve(args.db, args.port)
+            return
         if args.command == "history":
             for run_id, created, parent in history.list_runs(args.db):
                 print(run_id, created, "UTC", f"replay of {parent}" if parent else "")

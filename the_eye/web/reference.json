@@ -1,0 +1,469 @@
+{
+  "protocol": {
+    "plan": {
+      "size": 10000,
+      "seeds": 50,
+      "first_seed": 700
+    },
+    "source": "stress-v1",
+    "scenarios": [
+      "repeat",
+      "xor",
+      "switch",
+      "reversal",
+      "biased",
+      "noise"
+    ],
+    "mode": "directed",
+    "target": "next bit equals one",
+    "horizon": 1,
+    "cutoff": "through target index minus one",
+    "missing": 0,
+    "excluded": 0,
+    "split": "chronological 60/20/20",
+    "baseline": "training rate",
+    "selection": "minimum validation Brier in listed order, fall back to training rate unless gain exceeds two standard errors across 20 validation blocks",
+    "models": [
+      "rate",
+      "fair",
+      "one",
+      "two",
+      "recent",
+      "blend"
+    ],
+    "decay": 0.97,
+    "share": 0.005,
+    "python": "3.12.14",
+    "engine": "5c47d23978ae8af126198c94f8cbd829c3a15c8b486436394590215e1563aa7d",
+    "aggregation": "Brier AA, half uniform and half guarded",
+    "aggregator": "5f7812b97959981510cd7894da8696615bd89831e65a9ebf87577e58d759675e"
+  },
+  "results": {
+    "repeat": {
+      "brier": 0.16054644461011078,
+      "baseline": 0.25023580166666665,
+      "standard_error": 0.0007409171078126988,
+      "winners": {
+        "two": 20,
+        "one": 30
+      },
+      "calibration": [
+        {
+          "lower": 0.1,
+          "count": 24663,
+          "predicted": 0.19485172512783064,
+          "observed": 0.20435470137452866
+        },
+        {
+          "lower": 0.2,
+          "count": 25194,
+          "predicted": 0.2077913292971034,
+          "observed": 0.19798364690005557
+        },
+        {
+          "lower": 0.3,
+          "count": 17,
+          "predicted": 0.3255604699572945,
+          "observed": 0.058823529411764705
+        },
+        {
+          "lower": 0.6,
+          "count": 16,
+          "predicted": 0.6757136105450152,
+          "observed": 0.9375
+        },
+        {
+          "lower": 0.7,
+          "count": 19709,
+          "predicted": 0.7932165203845802,
+          "observed": 0.8021715967324573
+        },
+        {
+          "lower": 0.8,
+          "count": 30401,
+          "predicted": 0.8067177305386662,
+          "observed": 0.7981316404065656
+        }
+      ],
+      "gain": 0.08968935705655588,
+      "gain_se": 0.0007530881558241721,
+      "guarded": 0.16047830506427585,
+      "raw": 0.16047830506427585,
+      "static": 0.16047830506427585,
+      "models": {
+        "rate": 0.25023580166666665,
+        "fair": 0.25,
+        "one": 0.1604761100576406,
+        "two": 0.1605048108563031,
+        "recent": 0.1650443991249304,
+        "blend": 0.16165720549359444
+      },
+      "count": 100000
+    },
+    "xor": {
+      "brier": 0.1604602573381269,
+      "baseline": 0.25007206555555556,
+      "standard_error": 0.0006602604177898382,
+      "winners": {
+        "two": 50
+      },
+      "calibration": [
+        {
+          "lower": 0.1,
+          "count": 24597,
+          "predicted": 0.193534353105608,
+          "observed": 0.19900800910680164
+        },
+        {
+          "lower": 0.2,
+          "count": 25602,
+          "predicted": 0.21088647825708678,
+          "observed": 0.199203187250996
+        },
+        {
+          "lower": 0.3,
+          "count": 142,
+          "predicted": 0.33612196550693096,
+          "observed": 0.18309859154929578
+        },
+        {
+          "lower": 0.4,
+          "count": 16,
+          "predicted": 0.43048290913012716,
+          "observed": 0.125
+        },
+        {
+          "lower": 0.5,
+          "count": 18,
+          "predicted": 0.556234903761011,
+          "observed": 0.8333333333333334
+        },
+        {
+          "lower": 0.6,
+          "count": 139,
+          "predicted": 0.6636633845683563,
+          "observed": 0.7913669064748201
+        },
+        {
+          "lower": 0.7,
+          "count": 24930,
+          "predicted": 0.7905221913074216,
+          "observed": 0.7942639390292819
+        },
+        {
+          "lower": 0.8,
+          "count": 24556,
+          "predicted": 0.8077497552683127,
+          "observed": 0.8021664766248575
+        }
+      ],
+      "gain": 0.08961180821742866,
+      "gain_se": 0.0006536543028038632,
+      "guarded": 0.1603563008305382,
+      "raw": 0.1603563008305382,
+      "static": 0.1603563008305382,
+      "models": {
+        "rate": 0.25007206555555556,
+        "fair": 0.25,
+        "one": 0.2501697916759265,
+        "two": 0.1603563008305382,
+        "recent": 0.24854352028051255,
+        "blend": 0.16200392086404586
+      },
+      "count": 100000
+    },
+    "switch": {
+      "brier": 0.19416767005925048,
+      "baseline": 0.2501165372222222,
+      "standard_error": 0.0005766254795144828,
+      "winners": {
+        "blend": 40,
+        "recent": 10
+      },
+      "calibration": [
+        {
+          "lower": 0.0,
+          "count": 346,
+          "predicted": 0.08830147843813656,
+          "observed": 0.2254335260115607
+        },
+        {
+          "lower": 0.1,
+          "count": 9227,
+          "predicted": 0.163631085552571,
+          "observed": 0.21350384740435677
+        },
+        {
+          "lower": 0.2,
+          "count": 16554,
+          "predicted": 0.24916263731156935,
+          "observed": 0.22381297571583908
+        },
+        {
+          "lower": 0.3,
+          "count": 14820,
+          "predicted": 0.3448483429166248,
+          "observed": 0.2785425101214575
+        },
+        {
+          "lower": 0.4,
+          "count": 8844,
+          "predicted": 0.4498196424982332,
+          "observed": 0.39710538218000907
+        },
+        {
+          "lower": 0.5,
+          "count": 8923,
+          "predicted": 0.5496092674215747,
+          "observed": 0.6051776308416452
+        },
+        {
+          "lower": 0.6,
+          "count": 14725,
+          "predicted": 0.6553508972155385,
+          "observed": 0.7172835314091681
+        },
+        {
+          "lower": 0.7,
+          "count": 16246,
+          "predicted": 0.7510808905651243,
+          "observed": 0.7792687430752185
+        },
+        {
+          "lower": 0.8,
+          "count": 9923,
+          "predicted": 0.837240752489925,
+          "observed": 0.7920991635594075
+        },
+        {
+          "lower": 0.9,
+          "count": 392,
+          "predicted": 0.9143306890568137,
+          "observed": 0.8137755102040817
+        }
+      ],
+      "gain": 0.05594886716297173,
+      "gain_se": 0.0005750647635118366,
+      "guarded": 0.19418915777706156,
+      "raw": 0.19418915777706156,
+      "static": 0.21848319329557803,
+      "models": {
+        "rate": 0.2501165372222222,
+        "fair": 0.25,
+        "one": 0.250145993671978,
+        "two": 0.21848319329557803,
+        "recent": 0.19445783624507598,
+        "blend": 0.1940870555577014
+      },
+      "count": 100000
+    },
+    "reversal": {
+      "brier": 0.16302574308033546,
+      "baseline": 0.2501225822222222,
+      "standard_error": 0.0007138745567439725,
+      "winners": {
+        "two": 17,
+        "one": 33
+      },
+      "calibration": [
+        {
+          "lower": 0.0,
+          "count": 14,
+          "predicted": 0.07475532190833425,
+          "observed": 0.21428571428571427
+        },
+        {
+          "lower": 0.1,
+          "count": 10012,
+          "predicted": 0.19303080264425865,
+          "observed": 0.20535357570914903
+        },
+        {
+          "lower": 0.2,
+          "count": 37500,
+          "predicted": 0.21829773590360185,
+          "observed": 0.19970666666666667
+        },
+        {
+          "lower": 0.3,
+          "count": 1446,
+          "predicted": 0.33930763269905634,
+          "observed": 0.21853388658367912
+        },
+        {
+          "lower": 0.4,
+          "count": 1099,
+          "predicted": 0.4628976627494399,
+          "observed": 0.3630573248407643
+        },
+        {
+          "lower": 0.5,
+          "count": 1034,
+          "predicted": 0.5404383547769911,
+          "observed": 0.6576402321083172
+        },
+        {
+          "lower": 0.6,
+          "count": 1458,
+          "predicted": 0.661449689616363,
+          "observed": 0.7544581618655692
+        },
+        {
+          "lower": 0.7,
+          "count": 37515,
+          "predicted": 0.7828153571660333,
+          "observed": 0.8004798080767693
+        },
+        {
+          "lower": 0.8,
+          "count": 9910,
+          "predicted": 0.8083715784444466,
+          "observed": 0.8022199798183652
+        },
+        {
+          "lower": 0.9,
+          "count": 12,
+          "predicted": 0.915595712639672,
+          "observed": 0.75
+        }
+      ],
+      "gain": 0.08709683914188676,
+      "gain_se": 0.0007170555680248229,
+      "guarded": 0.5204100452952267,
+      "raw": 0.5204100452952267,
+      "static": 0.5204100452952267,
+      "models": {
+        "rate": 0.2501225822222222,
+        "fair": 0.25,
+        "one": 0.5198023529235936,
+        "two": 0.5203938327665482,
+        "recent": 0.16736238964300995,
+        "blend": 0.16243034802382217
+      },
+      "count": 100000
+    },
+    "biased": {
+      "brier": 0.1976765043827143,
+      "baseline": 0.19762241722222224,
+      "standard_error": 0.0006570065751477311,
+      "winners": {
+        "rate": 48,
+        "one": 2
+      },
+      "calibration": [
+        {
+          "lower": 0.4,
+          "count": 1,
+          "predicted": 0.48809511764514474,
+          "observed": 1
+        },
+        {
+          "lower": 0.5,
+          "count": 22,
+          "predicted": 0.5727082829445801,
+          "observed": 0.8181818181818182
+        },
+        {
+          "lower": 0.6,
+          "count": 610,
+          "predicted": 0.6766761569723163,
+          "observed": 0.7344262295081967
+        },
+        {
+          "lower": 0.7,
+          "count": 99364,
+          "predicted": 0.7291012418683298,
+          "observed": 0.7289460971780524
+        },
+        {
+          "lower": 0.8,
+          "count": 3,
+          "predicted": 0.8115253845826278,
+          "observed": 0.3333333333333333
+        }
+      ],
+      "gain": -5.408716049207618e-05,
+      "gain_se": 5.807780327513388e-06,
+      "guarded": 0.19762203411585433,
+      "raw": 0.1976650269381239,
+      "static": 0.1976650269381239,
+      "models": {
+        "rate": 0.19762241722222224,
+        "fair": 0.25,
+        "one": 0.19767617065519552,
+        "two": 0.19774304196869322,
+        "recent": 0.20325517966811288,
+        "blend": 0.1985455699728451
+      },
+      "count": 100000
+    },
+    "noise": {
+      "brier": 0.250027640887114,
+      "baseline": 0.2500122438888889,
+      "standard_error": 1.9380555034613394e-05,
+      "winners": {
+        "rate": 42,
+        "two": 2,
+        "fair": 6
+      },
+      "calibration": [
+        {
+          "lower": 0.2,
+          "count": 2,
+          "predicted": 0.2819167721532436,
+          "observed": 0.5
+        },
+        {
+          "lower": 0.3,
+          "count": 34,
+          "predicted": 0.37011604489463773,
+          "observed": 0.5
+        },
+        {
+          "lower": 0.4,
+          "count": 52519,
+          "predicted": 0.49502990599046065,
+          "observed": 0.5019135931758031
+        },
+        {
+          "lower": 0.5,
+          "count": 47254,
+          "predicted": 0.5055638698044783,
+          "observed": 0.5027299276251745
+        },
+        {
+          "lower": 0.6,
+          "count": 134,
+          "predicted": 0.6392389259973499,
+          "observed": 0.5746268656716418
+        },
+        {
+          "lower": 0.7,
+          "count": 50,
+          "predicted": 0.7457182598279511,
+          "observed": 0.72
+        },
+        {
+          "lower": 0.8,
+          "count": 7,
+          "predicted": 0.8149287807275158,
+          "observed": 0.42857142857142855
+        }
+      ],
+      "gain": -1.5396998225093994e-05,
+      "gain_se": 1.3567538715045135e-05,
+      "guarded": 0.2500134743028279,
+      "raw": 0.25001425145465167,
+      "static": 0.25001425145465167,
+      "models": {
+        "rate": 0.2500122438888889,
+        "fair": 0.25,
+        "one": 0.2500176026431004,
+        "two": 0.2501087962544269,
+        "recent": 0.2567916203653052,
+        "blend": 0.2501903162661325
+      },
+      "count": 100000
+    }
+  }
+}

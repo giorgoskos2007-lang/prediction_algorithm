@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Eye · Forecast lab</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="40" height="32" viewBox="0 0 44 32" aria-hidden="true">
+        <path d="M1 16Q22 -12 43 16Q22 44 1 16Z" fill="#5842ce"/>
+        <circle cx="22" cy="16" r="10" fill="white"/><circle cx="22" cy="16" r="6.8" fill="#211e34"/>
+        <circle cx="25" cy="13" r="2.6" fill="white"/>
+      </svg>The Eye
+    </div>
+    <nav><button id="lab" aria-current="page">Workspace</button><button id="history">History</button></nav>
+    <span class="local">Local workspace</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    <h1 id="title" tabindex="-1">Forecast lab</h1>
+    <button class="primary" id="new"><span aria-hidden="true">＋</span> New experiment</button>
+  </div>
+  <div id="error" role="alert"></div>
+  <div class="job panel" id="job" hidden>
+    <span id="status" role="status"></span>
+    <progress id="progress" aria-label="Simulation progress"></progress>
+    <button id="cancel">Cancel</button>
+  </div>
+  <div id="workspace" hidden>
+    <div class="meta">
+      <strong id="run"></strong><span id="method"></span><span id="seeds"></span>
+      <span id="count"></span><button id="replay">Replay</button>
+    </div>
+    <div class="layout">
+      <section class="panel comparison">
+        <h2>Forecast performance</h2>
+        <p>Test Brier score by simulation. Lower is better.</p>
+        <div class="legend"><span class="dot" id="model"></span><span class="ring" id="base"></span></div>
+        <div id="chart"></div>
+        <div class="note">Select a simulation to inspect its forecasts.</div>
+        <details><summary>Exact scores &amp; uncertainty</summary>
+          <div class="scroll"><table>
+            <thead><tr><th>Simulation</th><th>Forecast</th><th>Benchmark</th><th>Gain</th><th>Gain SE</th></tr></thead>
+            <tbody id="exact"></tbody>
+          </table></div>
+          <p>Gain is benchmark loss minus forecast loss. SE measures variation across seeds. Small gains can occur by chance.</p>
+        </details>
+      </section>
+      <section class="panel inspect">
+        <div class="eyebrow">Simulation detail</div>
+        <h2 id="scenario"></h2>
+        <p id="description"></p>
+        <div class="stats">
+          <div>Forecast<strong id="score"></strong></div>
+          <div>Benchmark<strong id="benchmark"></strong></div>
+          <div>Gain<strong id="gain"></strong></div>
+        </div>
+        <div class="tabs"><button id="calibration" aria-pressed="true">Calibration</button><button id="models" aria-pressed="false">Models</button></div>
+        <div id="cal">
+          <div id="plot"></div>
+          <p id="calnote"></p>
+          <details><summary>Calibration values</summary>
+            <div class="scroll"><table>
+              <thead><tr><th>Range</th><th>Count</th><th>Forecast</th><th>Observed</th></tr></thead>
+              <tbody id="ranges"></tbody>
+            </table></div>
+          </details>
+        </div>
+        <div id="scores" hidden></div>
+      </section>
+    </div>
+    <footer>Simulated data only · One-step forecasts · 60% training / 20% validation / 20% test</footer>
+  </div>
+  <section class="panel" id="archive" hidden>
+    <h2>Saved experiments</h2><p id="historyNote"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Run</th><th>Created (UTC)</th><th>Method</th><th>Simulations</th><th>Seeds</th><th>Size</th></tr></thead>
+      <tbody id="records"></tbody>
+    </table></div>
+  </section>
+</main>
+<dialog id="settings" aria-labelledby="dialogTitle">
+  <form id="form">
+    <div class="heading"><h2 id="dialogTitle">New experiment</h2><button type="button" aria-label="Close" id="close">×</button></div>
+    <p>Predict the next bit in a simulated sequence.</p>
+    <label>Simulation<select name="scenario" id="source"><option value="all">All six simulations</option></select></label>
+    <label>Observations per sequence<input type="number" required name="size" min="100" step="5" max="10000" value="2000"></label>
+    <div class="fields">
+      <label>Seeds<input type="number" name="seeds" required min="2" max="50" value="10"></label>
+      <label>First seed<input type="number" name="first_seed" required min="0" max="1000000000" value="100"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="protect" checked> Combine models online</label>
+    <p>Update weights after each outcome. Uncheck to keep the validation winner after fallback.</p>
+    <button class="primary">Run experiment</button>
+  </form>
+</dialog>
+</body>
+</html>

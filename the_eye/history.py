@@ -46,9 +46,11 @@ def load(path: Path, run_id: int) -> dict:
                 protocol=json.loads(row[2]), trials=json.loads(row[3]))
 
 
-def run(path: Path, plan: training.Plan, parent: int | None = None) -> int:
+def run(path: Path, plan: training.Plan, parent: int | None = None, progress=None) -> int:
     spec = protocol(plan)
     trials = training.experiment(plan)
+    if progress:
+        progress(len(trials), len(trials))
     return save(path, spec, trials, parent)
 
 
@@ -102,7 +104,7 @@ def replay(path: Path, run_id: int, progress=None) -> int:
     if spec["source"] == "stress-v1":
         return run_stress(path, plan, spec["scenarios"], run_id, progress,
                           protected="aggregation" in spec)
-    return run(path, plan, run_id)
+    return run(path, plan, run_id, progress)
 
 
 def summary(record: dict) -> dict:
@@ -115,3 +117,10 @@ def summary(record: dict) -> dict:
         trials = [t for t in record["trials"] if t["scenario"] == scenario]
         results[scenario] = summarize(trials)
     return {k: record[k] for k in ("id", "created", "parent", "protocol")} | {"results": results}
+
+
+def catalog(path: Path) -> list:
+    with closing(connect(path)) as db:
+        return [dict(id=i, created=created, parent=parent, protocol=json.loads(spec))
+                for i, created, parent, spec in db.execute(
+                    "SELECT id, created, parent, protocol FROM batches ORDER BY id DESC")]
