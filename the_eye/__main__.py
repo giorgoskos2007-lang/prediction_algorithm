@@ -1,4 +1,4 @@
-"""Terminal entry point for the first training experiment."""
+"""Run and review The Eye simulation experiments."""
 
 import argparse
 import json
@@ -55,6 +55,9 @@ def main():
     search.add_argument("--seeds", type=int, default=10)
     search.add_argument("--first-seed", type=int, default=100)
     commands.add_parser("serve").add_argument("--port", type=int, default=8765)
+    audit = commands.add_parser("evidence")
+    audit.add_argument("id", type=int, help="reserved run to exclude")
+    audit.add_argument("--before", required=True, help="exclusive UTC cutoff, YYYY-MM-DDTHH:MM:SSZ")
     commands.add_parser("history")
     for action in ("show", "replay", "export"):
         commands.add_parser(action).add_argument("id", type=int)
@@ -65,6 +68,11 @@ def main():
             if not 0 <= args.port <= 65535:
                 raise ValueError("invalid port")
             serve(args.db, args.port)
+            return
+        if args.command == "evidence":
+            from .evidence import evidence
+            for finding in evidence(args.db, args.id, args.before):
+                print(json.dumps(finding))
             return
         if args.command == "history":
             for run_id, created, parent in history.list_runs(args.db):
