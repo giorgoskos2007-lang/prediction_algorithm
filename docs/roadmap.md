@@ -8,6 +8,8 @@ Support both user-defined questions and autonomous event discovery. Persistent m
 
 The local web interface comes first, with mouse and keyboard navigation. A desktop version follows. Terminal controls are secondary. Longer-term goals include continuous research and the ability to design and test new algorithms under controlled conditions.
 
+Each Cloud session publishes its work on a separate branch. Merging a reviewed revision into `main` requires explicit user approval under the [session rules](../AGENTS.md).
+
 ## Open decisions
 
 - Which real event and time horizon should come first? Where will the observations come from?
