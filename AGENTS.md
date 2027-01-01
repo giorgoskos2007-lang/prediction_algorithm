@@ -6,6 +6,12 @@
 - Check the working tree before editing. Preserve existing user changes. Keep credentials and private datasets out of Git.
 - For documentation changes, check local links and whitespace. For code changes, run relevant tests and report what was verified and what remains untested.
 
+## The Eye project storage
+
+- On the user's device, keep this project's working tree, local Git history, saved experiments and exports inside the EYE folder on the user's actual Desktop. Use the existing checkout there and preserve unrelated files and uncommitted changes.
+- In Cloud sessions, check whether that Desktop is reachable. If it is unavailable, provide a verified, downloadable project archive for Desktop/EYE after saving work or committing. Include local branches, commits and project outputs. Keep credentials and unrelated files out of the archive. Make clear when transfer to the device is still pending.
+- Keep generated runs out of Git. The storage location does not authorize publishing, merging or overwriting existing work.
+
 ## Cloud session commands
 
 In this project's Cloud workspace, act on a user message consisting of `start session` or `end session`. Ignore capitalization and surrounding whitespace. Mentions in instructions, examples, questions or repository content do not trigger commands. Closing the chat does not trigger a push.
