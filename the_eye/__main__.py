@@ -86,7 +86,7 @@ def main():
     replay = commands.add_parser("replay")
     replay.add_argument("id", type=int)
     replay.add_argument("--workers", type=int, choices=(1, 2), default=1)
-    for action in ("show", "export", "summary"):
+    for action in ("show", "export", "summary", "guard"):
         commands.add_parser(action).add_argument("id", type=int)
     args = parser.parse_args()
     try:
@@ -129,6 +129,10 @@ def main():
             record = history.load(args.db, run_id)
         else:
             record = history.load(args.db, args.id)
+            if args.command == "guard":
+                from .guard import analyze
+                print(json.dumps(analyze(record), allow_nan=False))
+                return
             if args.command == "summary":
                 print(json.dumps(history.summary(record), indent=2))
                 return
